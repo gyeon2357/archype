@@ -118,13 +118,15 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
           isHome ? (
             <h1 class="site-title">
               <a class="site-name" href="/">
-                {SITE_NAME}
+                <img class="site-mark" src="/mark.svg" alt="" aria-hidden="true" />
+                <span class="site-wordmark">{SITE_NAME}</span>
               </a>
             </h1>
           ) : (
             <p class="site-title">
               <a class="site-name" href="/">
-                {SITE_NAME}
+                <img class="site-mark" src="/mark.svg" alt="" aria-hidden="true" />
+                <span class="site-wordmark">{SITE_NAME}</span>
               </a>
             </p>
           )
@@ -204,6 +206,31 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         display: inline-block;
         text-transform: uppercase;
         letter-spacing: 0.06em;
+      }
+
+      /* 라틴 대문자의 키에 맞춘 작은 마크. 밑변이 글자와 같은
+         기준선에 놓인다. 그림 위쪽에 빈 띠가 있어서 상자는 대문자
+         높이(0.72em)보다 조금 크게 잡아야 먹이 대문자와 나란해진다.
+         그래도 줄 상자(19.2px)에는 한참 못 미쳐 메뉴가 밀리지 않는다 */
+      .site-mark {
+        display: inline-block;
+        width: auto;
+        height: 0.88em;
+        margin-right: 0.4em;
+        vertical-align: baseline;
+      }
+
+      /* 밑줄은 글자에만 긋는다. 마크 아래로 선이 지나가지 않게 */
+      .site-name:hover,
+      .site-name:focus-visible {
+        text-decoration: none;
+      }
+
+      .site-name:hover .site-wordmark,
+      .site-name:focus-visible .site-wordmark {
+        text-decoration: underline;
+        text-underline-offset: 0.22em;
+        text-decoration-thickness: 0.5px;
       }
 
       .site-copyright {

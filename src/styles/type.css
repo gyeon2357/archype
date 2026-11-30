@@ -225,6 +225,51 @@ img {
   padding-right: 0;
 }
 
+/* -----------------------------------------------------------
+   펼치는 행 — 내용이 있는 행만 눌러서 열린다
+   ----------------------------------------------------------- */
+
+.record-table tr.is-openable {
+  cursor: pointer;
+}
+
+/* 열 수를 늘리지 않고 제목 끝의 기호 하나로 펼칠 수 있음을 알린다 */
+.record-table tr.is-openable td.is-anchor::after {
+  content: ' +';
+  font-size: var(--label-size);
+}
+
+.record-table tr.is-openable.is-open td.is-anchor::after {
+  content: ' \2212'; /* 빼기 기호 */
+}
+
+.record-detail > td {
+  padding: var(--gutter) 1.2em var(--gutter) 0;
+  border-bottom: 1px solid var(--rule);
+  /* 본문 칸이라 윗줄의 한 줄 규칙을 따르지 않는다 */
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  cursor: auto;
+}
+
+.record-detail-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--gutter);
+  align-items: start;
+}
+
+/* 이미지만 있을 때는 한 단으로 둔다 */
+.record-detail-inner:has(> .record-detail-image:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+
+.record-detail-image {
+  width: 150px;
+}
+
 /* 정렬 가능한 열 머리. 버튼처럼 보이지 않게 글자만 남긴다 */
 .sort-button {
   appearance: none;
@@ -394,6 +439,15 @@ figcaption {
   .record-table td:last-child {
     padding-right: 0;
     text-align: right;
+  }
+
+  /* 펼친 내용은 한 단으로 쌓는다 */
+  .record-detail-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .record-detail-image {
+    width: 130px;
   }
 
   /* 연도를 ’26 꼴로 줄인다 */

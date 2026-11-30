@@ -38,8 +38,24 @@ const workColumns: Column[] = [
   { key: 'type', label: 'Type', isClassifier: true, sortable: true, width: '18%' },
 ];
 
-const workRows: Row[] = works.map((work) => ({
+/* 각 프로젝트의 본문을 미리 렌더해 둔다. 본문도 이미지도 없는
+   프로젝트는 detail을 비워 두어 표에서 펼쳐지지 않게 한다 */
+const workDetails = await Promise.all(
+  works.map(async (work) => {
+    const hasText = Boolean(work.body?.trim());
+    if (!hasText && !work.data.image) return undefined;
+    const { Content: Body } = await render(work);
+    return {
+      Body: hasText ? Body : undefined,
+      image: work.data.image,
+      imageCaption: work.data.imageCaption,
+    };
+  })
+);
+
+const workRows: Row[] = works.map((work, index) => ({
   href: work.data.url || undefined,
+  detail: workDetails[index],
   cells: {
     year: work.data.year,
     title: work.data.title,
@@ -109,7 +125,7 @@ const workRows: Row[] = works.map((work) => ({
   {
     workRows.length > 0 && (
       <section class="content-block artist-works">
-        <h2 class="section-label">Works</h2>
+        <h2 class="section-label">Project</h2>
         <RecordTable columns={workColumns} rows={workRows} linkKey="title" wrap />
       </section>
     )

@@ -83,11 +83,11 @@ export default defineConfig({
         ],
       },
 
-      /* 작업은 아티스트와 분리해 둔다. 여럿이 함께한 프로젝트를
+      /* 프로젝트는 아티스트와 분리해 둔다. 여럿이 함께한 작업을
          한 문서로 관리하기 위해서다 */
       {
         name: 'work',
-        label: 'Work',
+        label: 'Project',
         path: 'content/works',
         format: 'md',
         fields: [
@@ -124,6 +124,22 @@ export default defineConfig({
           { name: 'type', label: '분류', type: 'string' },
           { name: 'year', label: '연도', type: 'string' },
           { name: 'url', label: '링크', type: 'string' },
+          {
+            name: 'image',
+            label: '이미지',
+            type: 'image',
+            description:
+              '아티스트 페이지의 표에서 이 줄을 눌렀을 때 펼쳐지는 자리에 놓입니다.',
+          },
+          { name: 'imageCaption', label: '이미지 캡션', type: 'string' },
+          {
+            name: 'body',
+            label: '내용',
+            type: 'rich-text',
+            isBody: true,
+            description:
+              '내용과 이미지를 모두 비워 두면 그 줄은 펼쳐지지 않습니다.',
+          },
         ],
       },
 

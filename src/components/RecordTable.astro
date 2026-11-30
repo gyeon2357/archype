@@ -4,7 +4,9 @@
  * Home의 활동 기록과 Artist 색인이 같은 표를 쓴다.
  *
  * 열 머리에 sortable을 주면 눌러서 정렬할 수 있고, 셀에는 링크를
- * 하나 또는 여럿 걸 수 있다. 정렬은 아래 작은 스크립트가 맡는다.
+ * 하나 또는 여럿 걸 수 있다. 행에 detail을 주면 행 전체가 버튼이
+ * 되어 아래로 본문과 이미지가 펼쳐진다. 정렬과 펼침은 아래 작은
+ * 스크립트가 맡는다.
  */
 export interface Column {
   /** rows의 cells에서 값을 꺼낼 키 */
@@ -31,12 +33,21 @@ export interface CellLink {
 
 export type CellValue = string | number | null | undefined | CellLink[];
 
+/** 행을 눌렀을 때 아래로 펼쳐지는 내용. 둘 다 비면 펼쳐지지 않는다 */
+export interface RowDetail {
+  /** 본문. 마크다운을 렌더한 Astro 컴포넌트를 그대로 넘긴다 */
+  Body?: any;
+  image?: string;
+  imageCaption?: string;
+}
+
 export interface Row {
   /** 기본 링크. linkKey로 지정한 열에 걸린다 */
   href?: string;
   /** 열마다 다른 링크를 걸 때 — { artist: '/artist/soon' } */
   hrefs?: Record<string, string | undefined>;
   cells: Record<string, CellValue>;
+  detail?: RowDetail;
 }
 
 interface Props {
@@ -55,6 +66,7 @@ function cellClass(column: Column) {
   const names: string[] = [];
   if (column.isNumber) names.push('item-number');
   if (column.isClassifier) names.push('classifier');
+  if (column.key === anchorKey) names.push('is-anchor');
   return names.join(' ') || undefined;
 }
 
@@ -64,6 +76,11 @@ function cellText(value: CellValue) {
 
 function cellHref(row: Row, column: Column) {
   return row.hrefs?.[column.key] ?? (column.key === anchorKey ? row.href : undefined);
+}
+
+/** 본문도 이미지도 없으면 펼칠 것이 없다 */
+function isOpenable(row: Row) {
+  return Boolean(row.detail && (row.detail.Body || row.detail.image));
 }
 ---
 
@@ -87,49 +104,85 @@ function cellHref(row: Row, column: Column) {
   </thead>
   <tbody>
     {
-      rows.map((row) => (
-        <tr>
-          {
-            columns.map((column) => {
-              const value = row.cells[column.key];
-              const href = cellHref(row, column);
-              return (
-                <td class={cellClass(column)}>
-                  {column.isYear && typeof value === 'string' && value.length === 4 ? (
-                    <span class="year-short" data-short={`’${value.slice(2)}`}>{value}</span>
-                  ) : Array.isArray(value) ? (
-                    value.length === 0 ? (
-                      '—'
+      rows.map((row) => {
+        const openable = isOpenable(row);
+        const Body = row.detail?.Body;
+        return (
+          <>
+            <tr
+              class:list={[openable && 'is-openable']}
+              tabindex={openable ? 0 : undefined}
+              aria-expanded={openable ? 'false' : undefined}
+            >
+              {columns.map((column) => {
+                const value = row.cells[column.key];
+                const href = cellHref(row, column);
+                return (
+                  <td class={cellClass(column)}>
+                    {column.isYear && typeof value === 'string' && value.length === 4 ? (
+                      <span class="year-short" data-short={`’${value.slice(2)}`}>{value}</span>
+                    ) : Array.isArray(value) ? (
+                      value.length === 0 ? (
+                        '—'
+                      ) : (
+                        value.map((item, index) => (
+                          <>
+                            {index > 0 && ', '}
+                            {item.href ? <a href={item.href}>{item.text}</a> : item.text}
+                          </>
+                        ))
+                      )
+                    ) : href ? (
+                      <a href={href}>{cellText(value)}</a>
                     ) : (
-                      value.map((item, index) => (
-                        <>
-                          {index > 0 && ', '}
-                          {item.href ? <a href={item.href}>{item.text}</a> : item.text}
-                        </>
-                      ))
-                    )
-                  ) : href ? (
-                    <a href={href}>{cellText(value)}</a>
-                  ) : (
-                    cellText(value)
-                  )}
+                      cellText(value)
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+            {openable && (
+              <tr class="record-detail" hidden>
+                <td colspan={columns.length}>
+                  <div class="record-detail-inner">
+                    {Body && (
+                      <div class="record-detail-text body-text">
+                        <Body />
+                      </div>
+                    )}
+                    {row.detail?.image && (
+                      <figure class="record-detail-image">
+                        <img
+                          src={row.detail.image}
+                          alt={row.detail.imageCaption ?? ''}
+                          loading="lazy"
+                        />
+                        {row.detail.imageCaption && (
+                          <figcaption>{row.detail.imageCaption}</figcaption>
+                        )}
+                      </figure>
+                    )}
+                  </div>
                 </td>
-              );
-            })
-          }
-        </tr>
-      ))
+              </tr>
+            )}
+          </>
+        );
+      })
     }
   </tbody>
 </table>
 
 <script>
-  // 열 머리를 누르면 그 열을 기준으로 행을 다시 늘어놓는다.
-  // 같은 열을 다시 누르면 방향이 뒤집힌다.
   document.querySelectorAll<HTMLTableElement>('.record-table').forEach((table) => {
     const body = table.querySelector('tbody');
     if (!body) return;
 
+    const isDetail = (node: Element | null): node is HTMLTableRowElement =>
+      Boolean(node && node.classList.contains('record-detail'));
+
+    // 열 머리를 누르면 그 열을 기준으로 행을 다시 늘어놓는다.
+    // 같은 열을 다시 누르면 방향이 뒤집힌다.
     table.querySelectorAll<HTMLButtonElement>('.sort-button').forEach((button) => {
       button.addEventListener('click', () => {
         const index = Number(button.dataset.column);
@@ -146,23 +199,50 @@ function cellHref(row: Row, column: Column) {
         button.dataset.direction = descending ? 'desc' : 'asc';
         button.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
 
-        const rows = Array.from(body.rows);
-        rows.sort((a, b) => {
-          const left = a.cells[index]?.textContent?.trim() ?? '';
-          const right = b.cells[index]?.textContent?.trim() ?? '';
+        // 펼침 행은 자기 행에 딸린 것이라 짝을 지어 함께 옮긴다
+        const pairs = Array.from(body.rows)
+          .filter((row) => !isDetail(row))
+          .map((row) => ({
+            row,
+            detail: isDetail(row.nextElementSibling) ? row.nextElementSibling : null,
+          }));
+
+        pairs.sort((a, b) => {
+          const left = a.row.cells[index]?.textContent?.trim() ?? '';
+          const right = b.row.cells[index]?.textContent?.trim() ?? '';
           const result = left.localeCompare(right, 'ko', { numeric: true });
           return descending ? -result : result;
         });
-        rows.forEach((row) => body.appendChild(row));
+
+        pairs.forEach((pair) => {
+          body.appendChild(pair.row);
+          if (pair.detail) body.appendChild(pair.detail);
+        });
       });
     });
 
-    // 말줄임표로 잘린 셀을 누르면 전체 내용을 펼친다.
-    // 링크를 눌렀을 때는 펼치지 않고 그대로 이동한다.
+    /** 행을 펼치거나 접는다 */
+    function toggle(row: HTMLTableRowElement) {
+      const detail = row.nextElementSibling;
+      if (!isDetail(detail)) return;
+      const opening = detail.hidden;
+      detail.hidden = !opening;
+      row.classList.toggle('is-open', opening);
+      row.setAttribute('aria-expanded', String(opening));
+    }
+
     body.addEventListener('click', (event) => {
       const target = event.target as HTMLElement | null;
+      // 링크는 펼치지 않고 그대로 이동한다
       if (!target || target.closest('a')) return;
 
+      const row = target.closest('tr');
+      if (row?.classList.contains('is-openable')) {
+        toggle(row as HTMLTableRowElement);
+        return;
+      }
+
+      // 말줄임표로 잘린 셀을 누르면 전체 내용을 펼친다
       const cell = target.closest('td');
       if (!cell) return;
 
@@ -170,6 +250,15 @@ function cellHref(row: Row, column: Column) {
       if (truncated || cell.classList.contains('is-expanded')) {
         cell.classList.toggle('is-expanded');
       }
+    });
+
+    // 키보드로도 펼칠 수 있게 한다
+    body.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const target = event.target as HTMLElement | null;
+      if (!target?.classList.contains('is-openable')) return;
+      event.preventDefault();
+      toggle(target as HTMLTableRowElement);
     });
   });
 </script>

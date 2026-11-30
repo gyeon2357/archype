@@ -40,6 +40,9 @@ const works = defineCollection({
     type: z.string().optional(),
     year: z.string().optional(),
     url: z.string().optional(),
+    /** 표에서 행을 펼쳤을 때 본문 옆에 놓이는 이미지 한 장 */
+    image: z.string().optional(),
+    imageCaption: z.string().optional(),
   }),
 });
 
