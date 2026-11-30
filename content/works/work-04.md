@@ -7,6 +7,5 @@ artists:
   - artist: content/artists/benni-gate.md
 type: Compilation
 year: '2025'
-url: ''
 ---
 

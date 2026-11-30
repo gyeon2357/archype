@@ -23,7 +23,6 @@ const nameBySlug = new Map(artists.map((artist) => [artist.id, artist.data.name]
 const activityRows: Row[] = [...works]
   .sort((a, b) => (b.data.year ?? '').localeCompare(a.data.year ?? ''))
   .map((work) => ({
-    href: work.data.url || undefined,
     cells: {
       year: work.data.year ?? '',
       title: work.data.title,

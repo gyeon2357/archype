@@ -123,7 +123,6 @@ export default defineConfig({
           },
           { name: 'type', label: '분류', type: 'string' },
           { name: 'year', label: '연도', type: 'string' },
-          { name: 'url', label: '링크', type: 'string' },
           {
             name: 'image',
             label: '이미지',

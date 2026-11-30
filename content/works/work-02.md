@@ -5,5 +5,4 @@ artists:
   - artist: content/artists/dowoo.md
 type: Collaboration
 year: '2026'
-url: ''
 ---

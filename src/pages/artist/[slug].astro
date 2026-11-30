@@ -54,7 +54,6 @@ const workDetails = await Promise.all(
 );
 
 const workRows: Row[] = works.map((work, index) => ({
-  href: work.data.url || undefined,
   detail: workDetails[index],
   cells: {
     year: work.data.year,
@@ -126,7 +125,7 @@ const workRows: Row[] = works.map((work, index) => ({
     workRows.length > 0 && (
       <section class="content-block artist-works">
         <h2 class="section-label">Project</h2>
-        <RecordTable columns={workColumns} rows={workRows} linkKey="title" wrap />
+        <RecordTable columns={workColumns} rows={workRows} wrap />
       </section>
     )
   }
