@@ -345,6 +345,12 @@ img {
   gap: 2px;
 }
 
+/* 여기 라벨은 값과 나란히 서는 한 줄짜리라, 자간을 벌리면
+   오른쪽의 값과 사이가 뜨고 줄이 흐트러진다 */
+.fact-list .section-label {
+  letter-spacing: normal;
+}
+
 .fact-row {
   display: grid;
   grid-template-columns: 7em 1fr;
