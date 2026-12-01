@@ -33,8 +33,8 @@ const works = (await getCollection('works'))
 /* Home의 Project 표와 같은 비율을 쓴다. 연도는 열에서 빼고
    펼친 칸 안에서만 보인다 */
 const workColumns: Column[] = [
-  { key: 'title', label: 'Title', sortable: true, width: '42%' },
-  { key: 'with', label: 'With', width: '36%' },
+  { key: 'title', label: 'Title', sortable: true, width: '42%', widthMobile: '39%' },
+  { key: 'with', label: 'With', width: '36%', widthMobile: '39%' },
   { key: 'type', label: 'Type', sortable: true, width: '22%' },
 ];
 

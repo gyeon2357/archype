@@ -76,7 +76,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
   <body>
     {
       notice && (
-        <aside class="site-notice" id="site-notice" data-notice={notice}>
+        <dialog open class="site-notice" id="site-notice" data-notice={notice}>
           {noticeUrl ? (
             <a
               class="site-notice-text"
@@ -92,7 +92,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
           <button type="button" class="site-notice-close section-label" id="site-notice-close">
             Close
           </button>
-        </aside>
+        </dialog>
       )
     }
 
@@ -181,7 +181,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
       document.addEventListener('astro:page-load', reveal);
     </script>
 
-    <main class="site">
+    <div class="site">
       <header class="site-identity">
         <!-- 홈에서만 h1, 나머지는 p. 두 태그의 상자 치수를 같게 맞춰
              어느 페이지에서나 워드마크와 메뉴가 같은 자리에 선다 -->
@@ -204,13 +204,13 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         }
       </header>
 
-      <aside class="site-index" id="index" aria-label="사이트 인덱스">
+      <div class="site-index" id="index">
         <SiteIndex />
-      </aside>
+      </div>
 
-      <article class="site-content">
+      <main class="site-content">
         <slot />
-      </article>
+      </main>
 
       <footer class="site-footer">
         <div class="footer-links">
@@ -229,7 +229,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
           <a class="index-shortcut section-label" href="#index">Index</a>
         </div>
       </footer>
-    </main>
+    </div>
 
     <style>
       /* 높이의 기준을 body에 둔다. 공지 띠가 격자 밖에 있어서

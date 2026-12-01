@@ -58,8 +58,8 @@ const activityRows: Row[] = sortedWorks.map((work, index) => ({
 /* 열 너비는 내용과 무관하게 고정한다. 아티스트 상세의 Works 표와
    같은 비율을 써서 두 표가 같은 격자로 읽히게 한다. */
 const activityColumns: Column[] = [
-  { key: 'title', label: 'Title', sortable: true, width: '42%' },
-  { key: 'artist', label: 'Artist', width: '36%' },
+  { key: 'title', label: 'Title', sortable: true, width: '42%', widthMobile: '39%' },
+  { key: 'artist', label: 'Artist', width: '36%', widthMobile: '39%' },
   { key: 'type', label: 'Type', sortable: true, width: '22%' },
 ];
 

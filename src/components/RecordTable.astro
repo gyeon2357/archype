@@ -19,6 +19,8 @@ export interface Column {
   isYear?: boolean;
   /** 열 너비. table-layout: fixed 라서 이 값이 그대로 적용된다 */
   width?: string;
+  /** 모바일에서만 다르게 줄 너비. 비우면 width를 그대로 쓴다 */
+  widthMobile?: string;
   /** 분류·장르처럼 성격을 표시하는 열 */
   isClassifier?: boolean;
   /** 열 머리를 눌러 정렬할 수 있게 할 때 */
@@ -92,7 +94,16 @@ function isOpenable(row: Row) {
     <tr>
       {
         columns.map((column, index) => (
-          <th scope="col" style={column.width ? `width: ${column.width}` : undefined}>
+          <th
+            scope="col"
+            style={
+              column.width
+                ? `--col-width: ${column.width}; --col-width-mobile: ${
+                    column.widthMobile ?? column.width
+                  }`
+                : undefined
+            }
+          >
             {column.sortable ? (
               <button type="button" class="sort-button" data-column={index}>
                 {column.label}

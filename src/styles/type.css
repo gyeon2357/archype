@@ -208,6 +208,7 @@ img {
 }
 
 .record-table th {
+  width: var(--col-width);
   font-size: var(--label-size);
   font-weight: 400;
   text-transform: uppercase;
@@ -260,8 +261,12 @@ img {
    기호를 덧붙이지 않고 농도만으로 알린다 */
 .record-table tr.is-openable {
   cursor: pointer;
-  opacity: 0.7;
+  opacity: 0.6;
   transition: opacity 0.15s ease;
+}
+
+.record-table tr.is-openable td {
+  cursor: pointer;
 }
 
 .record-table tr.is-openable:hover,
@@ -387,13 +392,18 @@ img {
 
 /* 공지 띠 — 본문 칸 밖에서 화면 전체 너비를 쓴다.
    우측 끝의 Close를 누르면 하루 동안 숨는다 */
+/* dialog의 기본 모양(가운데 뜬 상자, 테두리)을 지우고 띠로 되돌린다 */
 .site-notice {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 1.2em;
   position: sticky;
+  inset: auto;
   top: 0;
+  border: 0;
+  height: auto;
+  max-width: none;
   z-index: 10;
   width: 100%;
   margin: 0;
@@ -409,6 +419,7 @@ img {
 
 .site-notice a {
   color: inherit;
+  letter-spacing: var(--label-tracking);
 }
 
 .site-notice-text {
@@ -472,11 +483,14 @@ figcaption {
     padding-right: 0.8em;
   }
 
-  /* 우측 끝 열(분류)은 오른쪽에 붙인다 */
   .record-table th:last-child,
   .record-table td:last-child {
     padding-right: 0;
-    text-align: right;
+  }
+
+  /* 열 너비를 모바일 값으로 갈아끼운다 */
+  .record-table th {
+    width: var(--col-width-mobile, var(--col-width));
   }
 
   /* 펼친 내용은 한 단으로 쌓는다 */
