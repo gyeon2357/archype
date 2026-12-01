@@ -127,6 +127,37 @@ img {
 }
 
 /* -----------------------------------------------------------
+   등장 — 위에서 아래로 차례로 떠오른다
+
+   숨기는 규칙은 <html>에 reveal-all / reveal-content가 붙어 있을
+   때만 듣는다. 그 클래스는 머리글의 인라인 스크립트가 붙이므로,
+   자바스크립트가 없거나 동작이 줄어든 환경에서는 처음부터 다 보인다.
+   첫 방문에는 사이트 전체가, 페이지를 옮길 때는 본문만 다시 뜬다.
+   ----------------------------------------------------------- */
+
+.reveal-all .site-notice,
+.reveal-all .site-identity,
+.reveal-all .index-section,
+.reveal-all .page-head,
+.reveal-all .content-block,
+.reveal-all .site-footer,
+.reveal-content .page-head,
+.reveal-content .content-block {
+  opacity: 0;
+  transform: translateY(5px);
+}
+
+.reveal-all .is-revealed,
+.reveal-content .is-revealed {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* -----------------------------------------------------------
    라벨과 번호 — 크기를 바꾸는 건 이 둘뿐이고 라틴 대문자에만 쓴다
    ----------------------------------------------------------- */
 

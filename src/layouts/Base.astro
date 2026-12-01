@@ -57,6 +57,20 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     <meta name="twitter:card" content="summary_large_image" />
     <!-- 페이지를 통째로 다시 그리지 않고 바뀐 부분만 갈아 끼운다 -->
     <ClientRouter />
+    <script is:inline>
+      /* 본문보다 먼저 실행되어야 첫 화면이 깜빡이지 않는다.
+         동작 줄이기를 켠 사람에게는 아무것도 숨기지 않는다 */
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('reveal-all');
+        /* 등장 스크립트가 끝내 뜨지 않더라도 화면이 빈 채로
+           남지 않도록, 잠시 뒤 숨김을 통째로 푼다 */
+        setTimeout(function () {
+          if (!document.querySelector('.is-revealed')) {
+            document.documentElement.classList.remove('reveal-all', 'reveal-content');
+          }
+        }, 2000);
+      }
+    </script>
   </head>
 
   <body>
@@ -124,6 +138,47 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         setup();
         document.addEventListener('astro:page-load', setup);
       })();
+    </script>
+
+    <script>
+      /* 위에서 아래로 차례로 띄운다. 문서 순서가 곧 등장 순서다 */
+      const CHROME =
+        '.site-notice, .site-identity, .index-section, .page-head, .content-block, .site-footer';
+      const CONTENT = '.page-head, .content-block';
+      const STEP = 45;
+      const MAX_STEPS = 16;
+
+      function reveal() {
+        const root = document.documentElement;
+        const all = root.classList.contains('reveal-all');
+        if (!all && !root.classList.contains('reveal-content')) return;
+
+        const targets = document.querySelectorAll<HTMLElement>(all ? CHROME : CONTENT);
+        targets.forEach((element, index) => {
+          element.style.setProperty(
+            '--reveal-delay',
+            `${Math.min(index, MAX_STEPS) * STEP}ms`
+          );
+        });
+
+        /* 숨은 상태가 한 번 그려진 뒤에 켜야 전환이 돈다 */
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            targets.forEach((element) => element.classList.add('is-revealed'));
+          });
+        });
+      }
+
+      /* 페이지를 옮긴 뒤부터는 메뉴와 푸터를 그대로 두고 본문만 띄운다.
+         바뀐 화면이 그려지기 전에 클래스를 갈아 끼워 깜빡임을 막는다 */
+      document.addEventListener('astro:after-swap', () => {
+        const root = document.documentElement;
+        if (!root.classList.contains('reveal-all')) return;
+        root.classList.remove('reveal-all');
+        root.classList.add('reveal-content');
+      });
+
+      document.addEventListener('astro:page-load', reveal);
     </script>
 
     <main class="site">
