@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://example.com', // 도메인 연결 후 교체
+  site: 'https://archype.jkp-112357.workers.dev', // 도메인 연결 후 교체
   trailingSlash: 'ignore',
   build: {
     format: 'directory',

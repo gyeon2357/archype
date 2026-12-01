@@ -10,6 +10,7 @@
  * 남는 높이는 본문이 든 행이 혼자 가져간다. 그래야 내용이 많든 적든
  * 워드마크와 메뉴가 늘 같은 자리에 서고 푸터만 아래에 붙는다.
  */
+import { ClientRouter } from 'astro:transitions';
 import SiteIndex from '../components/SiteIndex.astro';
 import settings from '../../content/settings/settings.json';
 import { SITE_NAME } from '../site';
@@ -50,6 +51,12 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     <meta name="description" content={description ?? settings.description ?? ''} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL('/og-image.png', Astro.site ?? Astro.url).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- 페이지를 통째로 다시 그리지 않고 바뀐 부분만 갈아 끼운다 -->
+    <ClientRouter />
   </head>
 
   <body>
@@ -80,33 +87,42 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
          공지 문구가 바뀌면 저장값과 달라져 다시 나타난다.
          요소 바로 뒤에서 실행되므로 깜빡임 없이 숨겨진다. */
       (function () {
-        var bar = document.getElementById('site-notice');
-        if (!bar) return;
         var KEY = 'archype-notice';
         var DAY = 24 * 60 * 60 * 1000;
-        var current = bar.getAttribute('data-notice') || '';
-        try {
-          var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-          if (saved && saved.text === current && Date.now() < saved.until) {
-            bar.hidden = true;
-          }
-        } catch (error) {
-          /* 로컬스토리지를 못 쓰면 그냥 띄운다 */
-        }
-        var close = document.getElementById('site-notice-close');
-        if (close) {
-          close.addEventListener('click', function () {
-            bar.hidden = true;
-            try {
-              localStorage.setItem(
-                KEY,
-                JSON.stringify({ text: current, until: Date.now() + DAY })
-              );
-            } catch (error) {
-              /* 저장이 안 되면 이번 방문에만 숨긴다 */
+
+        function setup() {
+          var bar = document.getElementById('site-notice');
+          /* 페이지를 옮길 때마다 띠가 새로 그려지므로 다시 건다 */
+          if (!bar || bar.dataset.ready) return;
+          bar.dataset.ready = '1';
+
+          var current = bar.getAttribute('data-notice') || '';
+          try {
+            var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+            if (saved && saved.text === current && Date.now() < saved.until) {
+              bar.hidden = true;
             }
-          });
+          } catch (error) {
+            /* 로컬스토리지를 못 쓰면 그냥 띄운다 */
+          }
+          var close = document.getElementById('site-notice-close');
+          if (close) {
+            close.addEventListener('click', function () {
+              bar.hidden = true;
+              try {
+                localStorage.setItem(
+                  KEY,
+                  JSON.stringify({ text: current, until: Date.now() + DAY })
+                );
+              } catch (error) {
+                /* 저장이 안 되면 이번 방문에만 숨긴다 */
+              }
+            });
+          }
         }
+
+        setup();
+        document.addEventListener('astro:page-load', setup);
       })();
     </script>
 
@@ -142,16 +158,21 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
       </article>
 
       <footer class="site-footer">
-        {
-          socials.map((social) => (
-            <a href={social.url} target="_blank" rel="noopener noreferrer">
-              {social.label}
-            </a>
-          ))
-        }
-        <small class="site-copyright">{copyright}</small>
-        <!-- 모바일에서만 보이는 인덱스 바로가기. 푸터 우측 끝에 붙는다 -->
-        <a class="index-shortcut section-label" href="#index">Index</a>
+        <div class="footer-links">
+          {
+            socials.map((social) => (
+              <a href={social.url} target="_blank" rel="noopener noreferrer">
+                {social.label}
+              </a>
+            ))
+          }
+        </div>
+        <!-- 저작권과 인덱스 바로가기는 늘 한 줄을 이룬다.
+             모바일에서 바로가기가 그 줄의 오른쪽 끝에 붙는다 -->
+        <div class="footer-meta">
+          <small class="site-copyright">{copyright}</small>
+          <a class="index-shortcut section-label" href="#index">Index</a>
+        </div>
       </footer>
     </main>
 
@@ -194,6 +215,17 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         display: flex;
         flex-direction: column;
         gap: 1px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .footer-meta {
+        display: flex;
+        align-items: baseline;
       }
 
       /* h1과 p의 치수를 똑같이 고정한다 */
@@ -247,7 +279,9 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
       /* 데스크톱에서는 푸터가 화면 좌측 하단에 붙어 늘 보인다.
          흐름에서 빠지므로 격자의 3행은 비고, 워드마크와 메뉴 위치는
          그대로다. 폭은 인덱스 단과 같은 값을 쓴다 */
-      @media (min-width: 721px) {
+      /* 창이 충분히 높을 때만 고정한다. 낮은 창에서 고정하면
+         인덱스 메뉴 아래쪽과 겹치기 때문이다 */
+      @media (min-width: 721px) and (min-height: 600px) {
         .site-footer {
           position: fixed;
           left: var(--gutter);
@@ -284,17 +318,28 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
 
         .site-footer {
           grid-area: 4 / 1;
-          flex-direction: row;
-          align-items: baseline;
-          flex-wrap: wrap;
-          column-gap: 1.1em;
-          padding-top: var(--gutter);
+          flex-direction: column;
+          column-gap: 0.9em;
+          padding-top: 8px;
           border-top: 1px solid var(--rule);
+        }
+
+        /* 링크는 한 줄에 늘어놓는다 */
+        .footer-links {
+          flex-direction: row;
+          flex-wrap: wrap;
+          column-gap: 0.9em;
+        }
+
+        /* 저작권은 왼쪽, 인덱스 바로가기는 같은 줄 오른쪽 끝 */
+        .footer-meta {
+          justify-content: space-between;
+          gap: 0.9em;
         }
 
         .index-shortcut {
           display: inline-block;
-          margin-left: auto;
+          white-space: nowrap;
         }
       }
 

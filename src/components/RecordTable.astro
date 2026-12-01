@@ -39,6 +39,8 @@ export interface RowDetail {
   Body?: any;
   image?: string;
   imageCaption?: string;
+  /** 표에서 열을 빼고 펼친 칸 안에서만 보이는 연도 */
+  year?: string;
 }
 
 export interface Row {
@@ -60,7 +62,8 @@ interface Props {
 }
 
 const { columns, rows, linkKey, wrap } = Astro.props;
-const anchorKey = linkKey ?? columns[1]?.key ?? columns[0]?.key;
+/* linkKey를 주지 않으면 어느 열에도 기본 링크를 걸지 않는다 */
+const anchorKey = linkKey;
 
 function cellClass(column: Column) {
   const names: string[] = [];
@@ -145,11 +148,16 @@ function isOpenable(row: Row) {
               <tr class="record-detail" hidden>
                 <td colspan={columns.length}>
                   <div class="record-detail-inner">
-                    {Body && (
-                      <div class="record-detail-text body-text">
-                        <Body />
-                      </div>
-                    )}
+                    <div class="record-detail-main">
+                      {row.detail?.year && (
+                        <p class="section-label record-detail-year">{row.detail.year}</p>
+                      )}
+                      {Body && (
+                        <div class="record-detail-text body-text">
+                          <Body />
+                        </div>
+                      )}
+                    </div>
                     {row.detail?.image && (
                       <figure class="record-detail-image">
                         <img
@@ -174,9 +182,13 @@ function isOpenable(row: Row) {
 </table>
 
 <script>
+  /* 페이지를 옮기면 표가 새로 그려지는데 이 모듈은 다시 평가되지
+     않는다. astro:page-load마다 아직 손대지 않은 표에만 건다 */
+  function setupTables() {
   document.querySelectorAll<HTMLTableElement>('.record-table').forEach((table) => {
     const body = table.querySelector('tbody');
-    if (!body) return;
+    if (!body || table.dataset.ready) return;
+    table.dataset.ready = '1';
 
     const isDetail = (node: Element | null): node is HTMLTableRowElement =>
       Boolean(node && node.classList.contains('record-detail'));
@@ -261,4 +273,8 @@ function isOpenable(row: Row) {
       toggle(target as HTMLTableRowElement);
     });
   });
+  }
+
+  setupTables();
+  document.addEventListener('astro:page-load', setupTables);
 </script>

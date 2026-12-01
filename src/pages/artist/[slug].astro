@@ -30,12 +30,12 @@ const works = (await getCollection('works'))
   )
   .sort((a, b) => (b.data.year ?? '').localeCompare(a.data.year ?? ''));
 
-/* Home의 Recent 표와 같은 비율을 쓴다 */
+/* Home의 Project 표와 같은 비율을 쓴다. 연도는 열에서 빼고
+   펼친 칸 안에서만 보인다 */
 const workColumns: Column[] = [
-  { key: 'year', label: 'Year', isNumber: true, isYear: true, sortable: true, width: '16%' },
-  { key: 'title', label: 'Title', sortable: true, width: '38%' },
-  { key: 'with', label: 'With', width: '28%' },
-  { key: 'type', label: 'Type', isClassifier: true, sortable: true, width: '18%' },
+  { key: 'title', label: 'Title', sortable: true, width: '42%' },
+  { key: 'with', label: 'With', width: '36%' },
+  { key: 'type', label: 'Type', sortable: true, width: '22%' },
 ];
 
 /* 각 프로젝트의 본문을 미리 렌더해 둔다. 본문도 이미지도 없는
@@ -49,6 +49,7 @@ const workDetails = await Promise.all(
       Body: hasText ? Body : undefined,
       image: work.data.image,
       imageCaption: work.data.imageCaption,
+      year: work.data.year,
     };
   })
 );
@@ -56,7 +57,6 @@ const workDetails = await Promise.all(
 const workRows: Row[] = works.map((work, index) => ({
   detail: workDetails[index],
   cells: {
-    year: work.data.year,
     title: work.data.title,
     with: work.data.artists
       .map((entry) => (entry.artist ? refToSlug(entry.artist) : ''))

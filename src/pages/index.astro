@@ -20,30 +20,47 @@ const nameBySlug = new Map(artists.map((artist) => [artist.id, artist.data.name]
 
 /* 작업을 연도 역순으로 쌓는다. 협업 작업도 한 줄로만 올라가고
    참여 아티스트가 모두 링크로 나온다. */
-const activityRows: Row[] = [...works]
-  .sort((a, b) => (b.data.year ?? '').localeCompare(a.data.year ?? ''))
-  .map((work) => ({
-    cells: {
-      year: work.data.year ?? '',
-      title: work.data.title,
-      artist: work.data.artists
-        .map((entry) => entry.artist)
-        .filter((reference): reference is string => Boolean(reference))
-        .map((reference) => {
-          const slug = refToSlug(reference);
-          return { text: nameBySlug.get(slug) ?? slug, href: `/artist/${slug}` };
-        }),
-      type: work.data.type ?? '',
-    },
-  }));
+const sortedWorks = [...works].sort((a, b) =>
+  (b.data.year ?? '').localeCompare(a.data.year ?? '')
+);
+
+/* 아티스트 상세와 같은 규칙. 본문도 이미지도 없는 프로젝트는
+   detail을 비워 두어 펼쳐지지 않게 하고, 연도도 보이지 않는다 */
+const workDetails = await Promise.all(
+  sortedWorks.map(async (work) => {
+    const hasText = Boolean(work.body?.trim());
+    if (!hasText && !work.data.image) return undefined;
+    const { Content: Body } = await render(work);
+    return {
+      Body: hasText ? Body : undefined,
+      image: work.data.image,
+      imageCaption: work.data.imageCaption,
+      year: work.data.year,
+    };
+  })
+);
+
+const activityRows: Row[] = sortedWorks.map((work, index) => ({
+  detail: workDetails[index],
+  cells: {
+    title: work.data.title,
+    artist: work.data.artists
+      .map((entry) => entry.artist)
+      .filter((reference): reference is string => Boolean(reference))
+      .map((reference) => {
+        const slug = refToSlug(reference);
+        return { text: nameBySlug.get(slug) ?? slug, href: `/artist/${slug}` };
+      }),
+    type: work.data.type ?? '',
+  },
+}));
 
 /* 열 너비는 내용과 무관하게 고정한다. 아티스트 상세의 Works 표와
    같은 비율을 써서 두 표가 같은 격자로 읽히게 한다. */
 const activityColumns: Column[] = [
-  { key: 'year', label: 'Year', isNumber: true, isYear: true, sortable: true, width: '16%' },
-  { key: 'title', label: 'Title', sortable: true, width: '38%' },
-  { key: 'artist', label: 'Artist', width: '28%' },
-  { key: 'type', label: 'Type', isClassifier: true, sortable: true, width: '18%' },
+  { key: 'title', label: 'Title', sortable: true, width: '42%' },
+  { key: 'artist', label: 'Artist', width: '36%' },
+  { key: 'type', label: 'Type', sortable: true, width: '22%' },
 ];
 
 const artistColumns: Column[] = [
@@ -81,7 +98,8 @@ const hasActivity = activityRows.length > 0;
     <RecordTable
       columns={hasActivity ? activityColumns : artistColumns}
       rows={hasActivity ? activityRows : artistRows}
-      linkKey={hasActivity ? 'title' : 'name'}
+      linkKey={hasActivity ? undefined : 'name'}
+      wrap={hasActivity}
     />
   </section>
 
