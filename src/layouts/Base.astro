@@ -76,10 +76,10 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
   <body>
     {
       notice && (
-        <dialog open class="site-notice" id="site-notice" data-notice={notice}>
+        <dialog open class="notice" id="notice" data-notice={notice}>
           {noticeUrl ? (
             <a
-              class="site-notice-text"
+              class="notice-text"
               href={noticeUrl}
               target={noticeIsExternal ? '_blank' : undefined}
               rel={noticeIsExternal ? 'noopener noreferrer' : undefined}
@@ -87,9 +87,9 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
               {notice}
             </a>
           ) : (
-            <span class="site-notice-text">{notice}</span>
+            <span class="notice-text">{notice}</span>
           )}
-          <button type="button" class="site-notice-close section-label" id="site-notice-close">
+          <button type="button" class="notice-close section-label" id="notice-close">
             Close
           </button>
         </dialog>
@@ -105,7 +105,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         var DAY = 24 * 60 * 60 * 1000;
 
         function setup() {
-          var bar = document.getElementById('site-notice');
+          var bar = document.getElementById('notice');
           /* 페이지를 옮길 때마다 띠가 새로 그려지므로 다시 건다 */
           if (!bar || bar.dataset.ready) return;
           bar.dataset.ready = '1';
@@ -119,7 +119,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
           } catch (error) {
             /* 로컬스토리지를 못 쓰면 그냥 띄운다 */
           }
-          var close = document.getElementById('site-notice-close');
+          var close = document.getElementById('notice-close');
           if (close) {
             close.addEventListener('click', function () {
               bar.hidden = true;
@@ -143,7 +143,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     <script>
       /* 위에서 아래로 차례로 띄운다. 문서 순서가 곧 등장 순서다 */
       const CHROME =
-        '.site-notice, .site-identity, .index-section, .page-head, .content-block, .site-footer';
+        '.notice, .logo, .index, .page-head, .content-block, .footer';
       const CONTENT = '.page-head, .content-block';
       const STEP = 45;
       const MAX_STEPS = 16;
@@ -182,37 +182,37 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     </script>
 
     <div class="site">
-      <header class="site-identity">
+      <!-- 로고와 메뉴는 한 묶음이다. display: contents라 두 요소가
+           곧바로 격자의 칸이 되고, 배치는 그대로 남는다 -->
+      <header class="masthead">
         <!-- 홈에서만 h1, 나머지는 p. 두 태그의 상자 치수를 같게 맞춰
              어느 페이지에서나 워드마크와 메뉴가 같은 자리에 선다 -->
         {
           isHome ? (
-            <h1 class="site-title">
-              <a class="site-name" href="/">
-                <img class="site-mark" src="/mark.svg" alt="" aria-hidden="true" />
-                <span class="site-wordmark">{SITE_NAME}</span>
+            <h1 class="logo">
+              <a class="logo-link" href="/">
+                <img class="logo-mark" src="/mark.svg" alt="" aria-hidden="true" />
+                <span class="logo-name">{SITE_NAME}</span>
               </a>
             </h1>
           ) : (
-            <p class="site-title">
-              <a class="site-name" href="/">
-                <img class="site-mark" src="/mark.svg" alt="" aria-hidden="true" />
-                <span class="site-wordmark">{SITE_NAME}</span>
+            <p class="logo">
+              <a class="logo-link" href="/">
+                <img class="logo-mark" src="/mark.svg" alt="" aria-hidden="true" />
+                <span class="logo-name">{SITE_NAME}</span>
               </a>
             </p>
           )
         }
+
+        <SiteIndex />
       </header>
 
-      <div class="site-index" id="index">
-        <SiteIndex />
-      </div>
-
-      <main class="site-content">
+      <main class="content">
         <slot />
       </main>
 
-      <footer class="site-footer">
+      <footer class="footer">
         <div class="footer-links">
           {
             socials.map((social) => (
@@ -225,7 +225,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         <!-- 저작권과 인덱스 바로가기는 늘 한 줄을 이룬다.
              모바일에서 바로가기가 그 줄의 오른쪽 끝에 붙는다 -->
         <div class="footer-meta">
-          <small class="site-copyright">{copyright}</small>
+          <small class="copyright">{copyright}</small>
           <a class="index-shortcut section-label" href="#index">Index</a>
         </div>
       </footer>
@@ -250,21 +250,29 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         overflow-anchor: none;
       }
 
-      .site-identity {
+      /* 묶음은 상자를 만들지 않는다. 안의 로고와 메뉴가
+         각각 격자의 칸을 차지한다 */
+      .masthead {
+        display: contents;
+      }
+
+      /* h1과 p의 치수를 똑같이 고정한다 */
+      .logo {
         grid-area: 1 / 1;
+        margin: 0;
+        max-width: none;
+        font-size: var(--text-size);
+        font-weight: 400;
+        line-height: var(--line-height);
       }
 
-      .site-index {
-        grid-area: 2 / 1;
-      }
-
-      .site-content {
+      .content {
         grid-area: 2 / 2;
         min-width: 0;
         padding-bottom: calc(var(--gutter) * 4);
       }
 
-      .site-footer {
+      .footer {
         grid-area: 3 / 1;
         align-self: end;
         display: flex;
@@ -283,16 +291,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         align-items: baseline;
       }
 
-      /* h1과 p의 치수를 똑같이 고정한다 */
-      .site-title {
-        margin: 0;
-        max-width: none;
-        font-size: var(--text-size);
-        font-weight: 400;
-        line-height: var(--line-height);
-      }
-
-      .site-name {
+      .logo-link {
         display: inline-block;
         text-transform: uppercase;
         letter-spacing: 0.06em;
@@ -302,28 +301,28 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
          기준선에 놓인다. 그림 위쪽에 빈 띠가 있어서 상자는 대문자
          높이(0.72em)보다 조금 크게 잡아야 먹이 대문자와 나란해진다.
          그래도 줄 상자(19.2px)에는 한참 못 미쳐 메뉴가 밀리지 않는다 */
-      .site-mark {
+      .logo-mark {
         display: inline-block;
         width: auto;
-        height: 0.9em;
+        height: 1em;
         margin-right: 0.2em;
-        vertical-align: baseline;
+        vertical-align: -1.25px;
       }
 
       /* 밑줄은 글자에만 긋는다. 마크 아래로 선이 지나가지 않게 */
-      .site-name:hover,
-      .site-name:focus-visible {
+      .logo-link:hover,
+      .logo-link:focus-visible {
         text-decoration: none;
       }
 
-      .site-name:hover .site-wordmark,
-      .site-name:focus-visible .site-wordmark {
+      .logo-link:hover .logo-name,
+      .logo-link:focus-visible .logo-name {
         text-decoration: underline;
         text-underline-offset: 0.22em;
         text-decoration-thickness: 0.5px;
       }
 
-      .site-copyright {
+      .copyright {
         font-size: inherit;
       }
 
@@ -337,7 +336,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
       /* 창이 충분히 높을 때만 고정한다. 낮은 창에서 고정하면
          인덱스 메뉴 아래쪽과 겹치기 때문이다 */
       @media (min-width: 721px) and (min-height: 600px) {
-        .site-footer {
+        .footer {
           position: fixed;
           left: var(--gutter);
           bottom: var(--gutter);
@@ -355,23 +354,13 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
           row-gap: var(--gutter);
         }
 
-        .site-identity {
-          grid-area: 1 / 1;
-        }
-
-        .site-index {
-          grid-area: 2 / 1;
-          padding-bottom: var(--gutter);
-          border-bottom: 1px solid var(--rule);
-        }
-
-        .site-content {
+        .content {
           grid-area: 3 / 1;
           /* 푸터가 제 괘선과 여백을 갖고 있어 덧댈 자리가 필요 없다 */
           padding-bottom: 0;
         }
 
-        .site-footer {
+        .footer {
           grid-area: 4 / 1;
           flex-direction: column;
           column-gap: 0.9em;

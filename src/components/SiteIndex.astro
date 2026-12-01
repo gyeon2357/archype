@@ -1,8 +1,8 @@
 ---
 /**
- * 책의 목차에 해당하는 인덱스 메뉴.
+ * 책의 목차에 해당하는 메뉴.
  *
- * 대메뉴에는 번호를 붙이지 않고 아티스트 목록에만 번호를 남긴다.
+ * 대메뉴에는 번호를 붙이지 않고 아티스트 목록에만 대쉬를 남긴다.
  * Artist는 어느 페이지에서든 항상 접힌 상태로 시작한다. 페이지마다
  * 펼침 상태가 달라지면 메뉴의 높이가 바뀌어 항목들이 움직이기 때문이다.
  * 접고 펴는 데 details/summary를 써서 자바스크립트 없이 동작한다.
@@ -22,14 +22,12 @@ const isContact = path === '/contact';
 const shopUrl = settings.shopUrl || '/';
 const shopLabel = settings.shopLabel || 'Shop';
 const shopIsExternal = /^https?:\/\//.test(shopUrl);
-
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<nav class="index" aria-label="사이트 인덱스">
-  <ol class="index-sections">
-    <li class="index-section">
-      <details class="artist-disclosure" open={isArtistSection}>
+<nav class="menu" id="index" aria-label="사이트 인덱스">
+  <ol class="menu-sets">
+    <li class="index">
+      <details class="artist-fold" open={isArtistSection}>
         <summary class="index-link">
           <span class="index-name">Artist</span>
         </summary>
@@ -43,7 +41,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   href={`/artist/${artist.id}`}
                   aria-current={path === `/artist/${artist.id}` ? 'page' : undefined}
                 >
-                  <span class="item-number artist-number">{pad(artist.data.no)}</span>
+                  <span class="artist-mark" aria-hidden="true">–</span>
                   <span class="index-name">{artist.data.name}</span>
                 </a>
               </li>
@@ -53,7 +51,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </details>
     </li>
 
-    <li class="index-section">
+    <li class="index">
       <a
         class="index-link"
         href={shopUrl}
@@ -64,7 +62,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </a>
     </li>
 
-    <li class="index-section">
+    <li class="index">
       <a
         class="index-link"
         href="/contact"
@@ -77,16 +75,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </nav>
 
 <style>
+  /* 격자에서 차지할 칸. 바깥 묶음(.masthead)이 display: contents라
+     이 nav가 곧바로 격자의 한 칸이 된다 */
+  .menu {
+    grid-area: 2 / 1;
+  }
+
   .index-link {
     display: flex;
-    gap: 0.7em;
+    gap: 0.6em;
     align-items: baseline;
     padding: 0;
     line-height: 1.35;
     cursor: pointer;
   }
 
-  /* 번호에는 밑줄이 붙지 않는다. 이름에만 붙는다 */
+  /* 대쉬에는 밑줄이 붙지 않는다. 이름에만 붙는다 */
   .index-link:hover .index-name,
   .index-link:focus-visible .index-name,
   .index-link[aria-current='page'] .index-name {
@@ -100,40 +104,45 @@ const pad = (n: number) => String(n).padStart(2, '0');
     text-decoration: none;
   }
 
-  .item-number {
+  /* 번호 대신 대쉬 하나로 목록임을 알린다 */
+  .artist-mark {
     flex: 0 0 auto;
+    font-size: var(--label-size);
   }
 
   /* 펼침 삼각형을 없앤다. 아이콘을 쓰지 않는다 */
-  .artist-disclosure > summary {
+  .artist-fold > summary {
     list-style: none;
   }
 
-  .artist-disclosure > summary::-webkit-details-marker {
+  .artist-fold > summary::-webkit-details-marker {
     display: none;
   }
 
   .artist-list {
-    padding-left: 1.2em;
+    padding-left: 1em;
+    padding-bottom: 0.5em;
   }
 
   @media (max-width: 720px) {
-    .index {
-      gap: 3px;
+    .menu {
+      grid-area: 2 / 1;
+      padding-bottom: var(--gutter);
+      border-bottom: 1px solid var(--rule);
     }
 
     /* 아티스트 목록을 한 줄로 흘려 메뉴 높이를 줄인다.
-       번호는 숨기고 이름만 남긴다.
+       대쉬는 숨기고 이름만 남긴다.
        펼치면 Shop·Contact가 아래로 밀리고, 가려지지는 않는다 */
     .artist-list {
       display: flex;
       flex-wrap: wrap;
       column-gap: 1.1em;
-      row-gap: 2px;
-      padding: 2px 0 0 1.2em;
+      row-gap: 3px;
+      padding: 2px 0 0.5em 1em;
     }
 
-    .artist-number {
+    .artist-mark {
       display: none;
     }
 
