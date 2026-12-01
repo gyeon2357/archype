@@ -2,6 +2,7 @@
 title: (작업 01)
 artists:
   - artist: content/artists/archype.md
+  - artist: content/artists/dowoo.md
 type: Single
 year: '2026'
 image: /uploads/a85f1375-0c18-478c-b786-aa754dc7cdf7_-.jpeg.avif
