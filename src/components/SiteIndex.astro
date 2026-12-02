@@ -14,12 +14,12 @@ const shopUrl = settings.shopUrl || '/';
 const shopLabel = settings.shopLabel || 'Shop';
 const shopIsExternal = /^https?:\/\//.test(shopUrl);
 ---
-<nav class="menu" id="index" aria-label="사이트 메뉴">
+<nav class="menu" id="menu" aria-label="사이트 메뉴">
   <ol class="menu-sets">
-    <li class="index">
+    <li class="menu-item">
       <details class="artist-fold" open={isArtistSection}>
-        <summary class="index-link">
-          <span class="index-name">Artist</span>
+        <summary class="menu-link">
+          <span class="menu-name">Artist</span>
         </summary>
 
         <ol class="artist-list">
@@ -27,12 +27,12 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
             artists.map((artist) => (
               <li class="artist-entry">
                 <a
-                  class="index-link"
+                  class="menu-link"
                   href={`/artist/${artist.id}`}
                   aria-current={path === `/artist/${artist.id}` ? 'page' : undefined}
                 >
                   <span class="artist-mark" aria-hidden="true">-</span>
-                  <span class="index-name">{artist.data.name}</span>
+                  <span class="menu-name">{artist.data.name}</span>
                 </a>
               </li>
             ))
@@ -41,24 +41,24 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
       </details>
     </li>
 
-    <li class="index">
+    <li class="menu-item">
       <a
-        class="index-link"
+        class="menu-link"
         href={shopUrl}
         target={shopIsExternal ? '_blank' : undefined}
         rel={shopIsExternal ? 'noopener noreferrer' : undefined}
       >
-        <span class="index-name">{shopLabel}</span>
+        <span class="menu-name">{shopLabel}</span>
       </a>
     </li>
 
-    <li class="index">
+    <li class="menu-item">
       <a
-        class="index-link"
+        class="menu-link"
         href="/contact"
         aria-current={isContact ? 'page' : undefined}
       >
-        <span class="index-name">Contact</span>
+        <span class="menu-name">Contact</span>
       </a>
     </li>
   </ol>
@@ -70,7 +70,7 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
     grid-area: 2 / 1;
   }
 
-  .index-link {
+  .menu-link {
     display: flex;
     gap: 0.6em;
     align-items: baseline;
@@ -79,16 +79,16 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
     cursor: pointer;
   }
 
-  .index-link:hover .index-name,
-  .index-link:focus-visible .index-name,
-  .index-link[aria-current='page'] .index-name {
+  .menu-link:hover .menu-name,
+  .menu-link:focus-visible .menu-name,
+  .menu-link[aria-current='page'] .menu-name {
     text-decoration: underline;
     text-underline-offset: 0.22em;
     text-decoration-thickness: 0.5px;
   }
 
-  .index-link:hover,
-  .index-link:focus-visible {
+  .menu-link:hover,
+  .menu-link:focus-visible {
     text-decoration: none;
   }
 
@@ -129,12 +129,12 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
       display: none;
     }
 
-    .index-link {
+    .menu-link {
       min-height: 20px;
       align-items: center;
     }
 
-    .artist-entry .index-link {
+    .artist-entry .menu-link {
       min-height: 15px;
     }
   }

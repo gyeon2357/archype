@@ -139,7 +139,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     <script>
 
       const CHROME =
-        '.notice, .logo, .index, .page-head, .content-block, .footer';
+        '.notice, .logo, .menu-item, .page-head, .content-block, .footer';
       const CONTENT = '.page-head, .content-block';
       const STEP = 45;
       const MAX_STEPS = 16;
@@ -227,7 +227,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
 
         <div class="footer-meta">
           <small class="copyright">{copyright}</small>
-          <a class="index-shortcut section-label" href="#index">Index</a>
+          <a class="menu-shortcut section-label" href="#menu">Index</a>
         </div>
       </footer>
     </div>
@@ -318,7 +318,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         font-size: inherit;
       }
 
-      .index-shortcut {
+      .menu-shortcut {
         display: none;
       }
 
@@ -368,7 +368,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
           gap: 0.9em;
         }
 
-        .index-shortcut {
+        .menu-shortcut {
           display: inline-block;
           white-space: nowrap;
         }

@@ -81,7 +81,7 @@ const workRows: Row[] = works.map((work, index) => ({
             value: item.value,
           })),
           ...data.links.map((link) => ({
-            label: link.label,
+            label: 'Link',
             value: link.url.replace(/^https?:\/\//, ''),
             url: link.url,
           })),
