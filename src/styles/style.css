@@ -46,10 +46,17 @@ html {
 }
 
 body {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: var(--menu-width) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: calc(var(--gutter) * 2.5);
+  row-gap: var(--stack-gap);
+  align-items: start;
+  align-content: start;
   min-height: 100dvh;
   margin: 0;
+  padding: 0 var(--gutter) var(--gutter);
+  overflow-anchor: none;
   background: var(--paper);
   color: var(--ink);
   font-family: Helvetica, 'Helvetica Neue', 'Pretendard', Arial, sans-serif;
@@ -370,8 +377,8 @@ img {
   height: auto;
   max-width: none;
   z-index: 10;
-  width: 100%;
-  margin: 0;
+  grid-column: 1 / -1;
+  margin: 0 calc(var(--gutter) * -1);
   padding: 2px var(--gutter) 3px;
   line-height: 1.45;
   background: var(--ink);
@@ -435,6 +442,21 @@ figcaption {
   aspect-ratio: 3 / 2;
 }
 
+@media (min-width: 721px) and (max-width: 980px) {
+  body {
+    --menu-width: 168px;
+    column-gap: calc(var(--gutter) * 1.6);
+  }
+}
+
+@media (max-width: 720px) {
+  body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
+    row-gap: calc(var(--gutter) * 1.4);
+  }
+}
+
 /* -----------------------------------------------------------
    Menu shortcut
    ----------------------------------------------------------- */
@@ -486,9 +508,9 @@ figcaption {
     margin-top: calc(var(--gutter) * 1.4);
   }
 
-  html.menu-pinned .site {
+  html.menu-pinned body {
     grid-template-rows:
-      var(--logo-height, 0px) var(--menu-height, 0px)
+      auto var(--logo-height, 0px) var(--menu-height, 0px)
       1fr auto;
   }
 }

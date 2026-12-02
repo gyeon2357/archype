@@ -203,70 +203,53 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
       onScroll();
     </script>
 
-    <div class="site">
 
-      <header class="header">
-        <h1 class="logo">
-          <a class="logo-link" href="/">
-            <img
-              class="logo-mark"
-              src="/mark.svg"
-              alt=""
-              aria-hidden="true"
-              transition:persist="logo-mark"
-            />
-            <span class="logo-name">{SITE_NAME}</span>
-          </a>
-        </h1>
+    <header class="header">
+      <h1 class="logo">
+        <a class="logo-link" href="/">
+          <img
+            class="logo-mark"
+            src="/mark.svg"
+            alt=""
+            aria-hidden="true"
+            transition:persist="logo-mark"
+          />
+          <span class="logo-name">{SITE_NAME}</span>
+        </a>
+      </h1>
 
-        <SiteIndex />
-      </header>
+      <SiteIndex />
+    </header>
 
-      <main class="content">
-        <slot />
-      </main>
+    <main class="content">
+      <slot />
+    </main>
 
-      <footer class="footer">
-        <div class="footer-links">
-          {
-            socials.map((social) => (
-              <a href={social.url} target="_blank" rel="noopener noreferrer">
-                {social.label}
-              </a>
-            ))
-          }
-        </div>
+    <footer class="footer">
+      <div class="footer-links">
+        {
+          socials.map((social) => (
+            <a href={social.url} target="_blank" rel="noopener noreferrer">
+              {social.label}
+            </a>
+          ))
+        }
+      </div>
 
-        <div class="footer-meta">
-          <small class="copyright">{copyright}</small>
-          <button type="button" class="menu-shortcut section-label">Menu</button>
-        </div>
-      </footer>
-    </div>
+      <div class="footer-meta">
+        <small class="copyright">{copyright}</small>
+        <button type="button" class="menu-shortcut section-label">Menu</button>
+      </div>
+    </footer>
 
     <style>
-
-      .site {
-        display: grid;
-        grid-template-columns: var(--menu-width) minmax(0, 1fr);
-        grid-template-rows: auto 1fr auto;
-        column-gap: calc(var(--gutter) * 2.5);
-        row-gap: var(--stack-gap);
-        padding: var(--gutter);
-        flex: 1 1 auto;
-        min-height: 0;
-        align-items: start;
-        align-content: start;
-
-        overflow-anchor: none;
-      }
 
       .header {
         display: contents;
       }
 
       .logo {
-        grid-area: 1 / 1;
+        grid-area: 2 / 1;
         margin: 0;
         max-width: none;
         font-size: var(--text-size);
@@ -275,13 +258,13 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
       }
 
       .content {
-        grid-area: 2 / 2;
+        grid-area: 3 / 2;
         min-width: 0;
         padding-bottom: calc(var(--gutter) * 4);
       }
 
       .footer {
-        grid-area: 3 / 1;
+        grid-area: 4 / 1;
         align-self: end;
         display: flex;
         flex-direction: column;
@@ -340,21 +323,14 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
       }
 
       @media (max-width: 720px) {
-        .site {
-          grid-template-columns: minmax(0, 1fr);
-          grid-template-rows: auto auto 1fr auto;
-
-          row-gap: calc(var(--gutter) * 1.4);
-        }
-
         .content {
-          grid-area: 3 / 1;
+          grid-area: 4 / 1;
 
           padding-bottom: 0;
         }
 
         .footer {
-          grid-area: 4 / 1;
+          grid-area: 5 / 1;
           flex-direction: column;
 
           row-gap: 1em;
@@ -378,12 +354,6 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
 
       }
 
-      @media (min-width: 721px) and (max-width: 980px) {
-        .site {
-          --menu-width: 168px;
-          column-gap: calc(var(--gutter) * 1.6);
-        }
-      }
     </style>
   </body>
 </html>
