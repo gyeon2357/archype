@@ -37,6 +37,14 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- 사파리가 주소창과 상단바를 칠하는 색. 공지 띠가 떠 있으면
+         화면 맨 위가 검정이므로 상단바도 검정으로 맞춘다.
+         띠를 닫으면 아래 스크립트가 흰색으로 되돌린다 -->
+    <meta
+      name="theme-color"
+      id="theme-color"
+      content={notice ? '#000000' : '#ffffff'}
+    />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -112,6 +120,12 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         var KEY = 'archype-notice';
         var DAY = 24 * 60 * 60 * 1000;
 
+        /* 띠가 보이면 검정, 닫혔으면 흰색 */
+        function paintTopBar(dark) {
+          var meta = document.getElementById('theme-color');
+          if (meta) meta.setAttribute('content', dark ? '#000000' : '#ffffff');
+        }
+
         function setup() {
           var bar = document.getElementById('notice');
           /* 페이지를 옮길 때마다 띠가 새로 그려지므로 다시 건다 */
@@ -123,6 +137,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
             var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
             if (saved && saved.text === current && Date.now() < saved.until) {
               bar.hidden = true;
+              paintTopBar(false);
             }
           } catch (error) {
             /* 로컬스토리지를 못 쓰면 그냥 띄운다 */
@@ -131,6 +146,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
           if (close) {
             close.addEventListener('click', function () {
               bar.hidden = true;
+              paintTopBar(false);
               try {
                 localStorage.setItem(
                   KEY,
