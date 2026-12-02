@@ -1,10 +1,5 @@
 ---
-interface Props {
-  label?: boolean;
-}
-
-const { label = true } = Astro.props;
 ---
-<h2 class:list={['page-head', label && 'section-label']}>
+<h2 class="page-head">
   <slot />
 </h2>

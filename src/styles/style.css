@@ -362,7 +362,6 @@ img {
 
 .page-head {
   margin: 0 0 calc(var(--gutter) * 2);
-  font-size: var(--text-size);
   line-height: 20px;
 }
 
