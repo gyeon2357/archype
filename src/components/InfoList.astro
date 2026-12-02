@@ -1,0 +1,47 @@
+---
+export interface InfoValue {
+  text: string;
+  url?: string;
+}
+
+export interface InfoItem {
+  label: string;
+  value?: string | null;
+  url?: string;
+  values?: InfoValue[];
+}
+
+interface Props {
+  items: InfoItem[];
+}
+
+const { items } = Astro.props;
+
+const filled = items.filter(
+  (item) => item.value || (item.values && item.values.length > 0)
+);
+---
+{
+  filled.length > 0 && (
+    <dl class="info-list">
+      {filled.map((item) => (
+        <div class="info-row">
+          <dt class="section-label">{item.label}</dt>
+          <dd>
+            {item.values && item.values.length > 0 ? (
+              <ul class="info-values">
+                {item.values.map((entry) => (
+                  <li>{entry.url ? <a href={entry.url}>{entry.text}</a> : entry.text}</li>
+                ))}
+              </ul>
+            ) : item.url ? (
+              <a href={item.url}>{item.value}</a>
+            ) : (
+              item.value
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}

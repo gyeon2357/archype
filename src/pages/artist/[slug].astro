@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import FactList from '../../components/FactList.astro';
+import InfoList from '../../components/InfoList.astro';
 import { imageBox } from '../../lib/imageSize';
 import PageHead from '../../components/PageHead.astro';
 import RecordTable from '../../components/RecordTable.astro';
@@ -69,9 +69,9 @@ const workRows: Row[] = works.map((work, index) => ({
   <PageHead label={false}>{data.name}</PageHead>
 
   <div class="artist-head">
-    <div class="artist-facts">
-      <FactList
-        facts={[
+    <div class="artist-info">
+      <InfoList
+        items={[
           { label: 'Role', value: data.roles.join(', ') },
           { label: 'Genre', value: data.genres.join(', ') },
           { label: 'Since', value: data.since },
@@ -80,11 +80,13 @@ const workRows: Row[] = works.map((work, index) => ({
             label: item.label ?? '',
             value: item.value,
           })),
-          ...data.links.map((link) => ({
+          {
             label: 'Link',
-            value: link.url.replace(/^https?:\/\//, ''),
-            url: link.url,
-          })),
+            values: data.links.map((link) => ({
+              text: link.url.replace(/^https?:\/\//, ''),
+              url: link.url,
+            })),
+          },
         ]}
       />
     </div>

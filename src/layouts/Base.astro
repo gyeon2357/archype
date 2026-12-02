@@ -139,8 +139,8 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     <script>
 
       const CHROME =
-        '.notice, .logo, .menu-item, .page-head, .content-block, .footer';
-      const CONTENT = '.page-head, .content-block';
+        '.notice, .logo, .menu-item, .page-head, .artist-head, .content-block, .footer';
+      const CONTENT = '.page-head, .artist-head, .content-block';
       const STEP = 45;
       const MAX_STEPS = 16;
 
@@ -349,7 +349,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
           grid-area: 4 / 1;
           flex-direction: column;
 
-          row-gap: 6px;
+          row-gap: 1em;
           column-gap: 0.9em;
           padding-top: 8px;
           border-top: 1px solid var(--rule);
