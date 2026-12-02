@@ -41,6 +41,9 @@ export interface RowDetail {
   Body?: any;
   image?: string;
   imageCaption?: string;
+  /** 이미지 원본 치수. 자리를 미리 비워 글이 밀리지 않게 한다 */
+  imageWidth?: number;
+  imageHeight?: number;
   /** 표에서 열을 빼고 펼친 칸 안에서만 보이는 연도 */
   year?: string;
 }
@@ -174,6 +177,8 @@ function isOpenable(row: Row) {
                         <img
                           src={row.detail.image}
                           alt={row.detail.imageCaption ?? ''}
+                          width={row.detail.imageWidth}
+                          height={row.detail.imageHeight}
                           loading="lazy"
                         />
                         {row.detail.imageCaption && (

@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import FactList from '../../components/FactList.astro';
+import { imageBox } from '../../lib/imageSize';
 import RecordTable from '../../components/RecordTable.astro';
 import type { Column, Row } from '../../components/RecordTable.astro';
 import { refToSlug } from '../../lib/artists';
@@ -33,8 +34,8 @@ const works = (await getCollection('works'))
 /* Home의 Project 표와 같은 비율을 쓴다. 연도는 열에서 빼고
    펼친 칸 안에서만 보인다 */
 const workColumns: Column[] = [
-  { key: 'title', label: 'Title', sortable: true, width: '42%', widthMobile: '39%' },
-  { key: 'with', label: 'With', width: '36%', widthMobile: '39%' },
+  { key: 'title', label: 'Title', sortable: true, width: '39%' },
+  { key: 'with', label: 'With', width: '39%' },
   { key: 'type', label: 'Type', sortable: true, width: '22%' },
 ];
 
@@ -49,6 +50,8 @@ const workDetails = await Promise.all(
       Body: hasText ? Body : undefined,
       image: work.data.image,
       imageCaption: work.data.imageCaption,
+      imageWidth: imageBox(work.data.image)?.width,
+      imageHeight: imageBox(work.data.image)?.height,
       year: work.data.year,
     };
   })
@@ -101,6 +104,8 @@ const workRows: Row[] = works.map((work, index) => ({
           <img
             src={data.profileImage}
             alt={data.profileCaption ?? data.name}
+            width={imageBox(data.profileImage)?.width}
+            height={imageBox(data.profileImage)?.height}
             loading="lazy"
           />
         ) : (

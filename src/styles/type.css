@@ -479,6 +479,11 @@ figcaption {
 }
 
 @media (max-width: 720px) {
+  /* 화면이 좁으면 벌어진 자간이 한 줄을 금세 넘긴다 */
+  :root {
+    --label-tracking: 0.05em;
+  }
+
   :root {
     --gutter: 14px;
   }
