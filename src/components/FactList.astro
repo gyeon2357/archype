@@ -1,12 +1,12 @@
 ---
 /**
- * 아티스트의 메타데이터를 라벨과 값의 쌍으로 늘어놓는다.
- * 정의 목록(dl)을 쓰는 이유는 라벨과 값의 관계가 태그에 드러나기 때문이다.
+ * Artist metadata as label and value pairs.
+ * A definition list keeps that relationship in the markup.
  */
 export interface Fact {
   label: string;
   value?: string | null;
-  /** 값에 링크를 걸 때 */
+  /** link the value */
   url?: string;
 }
 

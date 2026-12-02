@@ -9,7 +9,7 @@ import { imageBox } from '../lib/imageSize';
 
 const home = await getEntry('home', 'index');
 const { Content } = home ? await render(home) : { Content: null };
-/* 본문이 비어 있으면 빈 블록의 여백이 남으므로 아예 그리지 않는다 */
+/* an empty body would leave the block's margin behind */
 const hasBody = Boolean(home?.body?.trim());
 
 const artists = (await getCollection('artists')).sort(
@@ -17,17 +17,17 @@ const artists = (await getCollection('artists')).sort(
 );
 const works = await getCollection('works');
 
-/* 아티스트 슬러그로 이름을 찾기 위한 색인 */
+/* slug to name lookup */
 const nameBySlug = new Map(artists.map((artist) => [artist.id, artist.data.name]));
 
-/* 작업을 연도 역순으로 쌓는다. 협업 작업도 한 줄로만 올라가고
-   참여 아티스트가 모두 링크로 나온다. */
+/* Newest year first. A collaboration takes a single row with
+   every participant linked. */
 const sortedWorks = [...works].sort((a, b) =>
   (b.data.year ?? '').localeCompare(a.data.year ?? '')
 );
 
-/* 아티스트 상세와 같은 규칙. 본문도 이미지도 없는 프로젝트는
-   detail을 비워 두어 펼쳐지지 않게 하고, 연도도 보이지 않는다 */
+/* Same rule as the artist page: no body and no image leaves detail
+   empty, so the row neither opens nor shows a year */
 const workDetails = await Promise.all(
   sortedWorks.map(async (work) => {
     const hasText = Boolean(work.body?.trim());
@@ -59,8 +59,8 @@ const activityRows: Row[] = sortedWorks.map((work, index) => ({
   },
 }));
 
-/* 열 너비는 내용과 무관하게 고정한다. 아티스트 상세의 Works 표와
-   같은 비율을 써서 두 표가 같은 격자로 읽히게 한다. */
+/* Fixed widths, independent of content. Same ratio as the artist
+   page's table so both read on one grid. */
 const activityColumns: Column[] = [
   { key: 'title', label: 'Title', sortable: true, width: '39%' },
   { key: 'artist', label: 'Artist', width: '39%' },
@@ -105,7 +105,7 @@ const hasActivity = activityRows.length > 0;
     />
   </section>
 
-  <!-- 우측 하단에 작게 놓이는 이미지 자리 -->
+  <!-- small image slot, bottom right -->
   <section class="content-block home-image-slot">
     {
       home?.data.image ? (

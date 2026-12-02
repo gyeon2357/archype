@@ -1,33 +1,33 @@
 ---
 /**
- * 사이트의 단 하나의 목록 조판.
- * Home의 활동 기록과 Artist 색인이 같은 표를 쓴다.
+ * The one list typography on the site.
+ * Home's activity and the Artist index share this table.
  *
- * 열 머리에 sortable을 주면 눌러서 정렬할 수 있고, 셀에는 링크를
- * 하나 또는 여럿 걸 수 있다. 행에 detail을 주면 행 전체가 버튼이
- * 되어 아래로 본문과 이미지가 펼쳐진다. 정렬과 펼침은 아래 작은
- * 스크립트가 맡는다.
+ * A sortable header can be clicked to reorder. A cell can carry one
+ * link or several. Give a row a detail and the whole row becomes a
+ * button that opens text and an image below it. Sorting and opening
+ * are handled by the small script at the bottom.
  */
 export interface Column {
-  /** rows의 cells에서 값을 꺼낼 키 */
+  /** key to read from a row's cells */
   key: string;
-  /** 표 머리에 쓸 라틴 라벨 */
+  /** latin label for the header */
   label: string;
-  /** 번호 열처럼 작은 라틴 글자로 둘 때 */
+  /** small latin numerals, as in a number column */
   isNumber?: boolean;
-  /** 연도 열. 모바일에서 ’26 꼴로 줄여 보인다 */
+  /** year column — shortened to ’26 on mobile */
   isYear?: boolean;
-  /** 열 너비. table-layout: fixed 라서 이 값이 그대로 적용된다 */
+  /** column width; table-layout: fixed makes it binding */
   width?: string;
-  /** 모바일에서만 다르게 줄 너비. 비우면 width를 그대로 쓴다 */
+  /** mobile-only width; falls back to width */
   widthMobile?: string;
-  /** 분류·장르처럼 성격을 표시하는 열 */
+  /** classifier column, such as type or genre */
   isClassifier?: boolean;
-  /** 열 머리를 눌러 정렬할 수 있게 할 때 */
+  /** header is clickable to sort */
   sortable?: boolean;
 }
 
-/** 한 셀 안에 여러 링크를 늘어놓을 때 쓴다 (협업 작업의 참여자 등) */
+/** several links in one cell, e.g. collaborators */
 export interface CellLink {
   text: string;
   href?: string;
@@ -35,23 +35,23 @@ export interface CellLink {
 
 export type CellValue = string | number | null | undefined | CellLink[];
 
-/** 행을 눌렀을 때 아래로 펼쳐지는 내용. 둘 다 비면 펼쳐지지 않는다 */
+/** opens below the row when clicked; empty means no opening */
 export interface RowDetail {
-  /** 본문. 마크다운을 렌더한 Astro 컴포넌트를 그대로 넘긴다 */
+  /** body — pass the rendered markdown component itself */
   Body?: any;
   image?: string;
   imageCaption?: string;
-  /** 이미지 원본 치수. 자리를 미리 비워 글이 밀리지 않게 한다 */
+  /** source dimensions; reserves the slot so text never shifts */
   imageWidth?: number;
   imageHeight?: number;
-  /** 표에서 열을 빼고 펼친 칸 안에서만 보이는 연도 */
+  /** year — dropped from the columns, shown only in here */
   year?: string;
 }
 
 export interface Row {
-  /** 기본 링크. linkKey로 지정한 열에 걸린다 */
+  /** default link, applied to the linkKey column */
   href?: string;
-  /** 열마다 다른 링크를 걸 때 — { artist: '/artist/soon' } */
+  /** per-column links — { artist: '/artist/soon' } */
   hrefs?: Record<string, string | undefined>;
   cells: Record<string, CellValue>;
   detail?: RowDetail;
@@ -60,14 +60,14 @@ export interface Row {
 interface Props {
   columns: Column[];
   rows: Row[];
-  /** 기본 링크를 걸 열의 key. 기본값은 두 번째 열 */
+  /** which column gets the default link */
   linkKey?: string;
-  /** 넘치는 셀을 말줄임표로 자르지 않고 줄바꿈한다 */
+  /** wrap overflowing cells instead of cutting them with an ellipsis */
   wrap?: boolean;
 }
 
 const { columns, rows, linkKey, wrap } = Astro.props;
-/* linkKey를 주지 않으면 어느 열에도 기본 링크를 걸지 않는다 */
+/* without linkKey no column gets a default link */
 const anchorKey = linkKey;
 
 function cellClass(column: Column) {
@@ -86,7 +86,7 @@ function cellHref(row: Row, column: Column) {
   return row.hrefs?.[column.key] ?? (column.key === anchorKey ? row.href : undefined);
 }
 
-/** 본문도 이미지도 없으면 펼칠 것이 없다 */
+/** nothing to open without body or image */
 function isOpenable(row: Row) {
   return Boolean(row.detail && (row.detail.Body || row.detail.image));
 }
@@ -198,8 +198,8 @@ function isOpenable(row: Row) {
 </table>
 
 <script>
-  /* 페이지를 옮기면 표가 새로 그려지는데 이 모듈은 다시 평가되지
-     않는다. astro:page-load마다 아직 손대지 않은 표에만 건다 */
+  /* The table is rebuilt on navigation but this module is not
+     re-evaluated. On every astro:page-load, bind tables not yet bound */
   function setupTables() {
   document.querySelectorAll<HTMLTableElement>('.record-table').forEach((table) => {
     const body = table.querySelector('tbody');
@@ -209,14 +209,13 @@ function isOpenable(row: Row) {
     const isDetail = (node: Element | null): node is HTMLTableRowElement =>
       Boolean(node && node.classList.contains('record-detail'));
 
-    // 열 머리를 누르면 그 열을 기준으로 행을 다시 늘어놓는다.
-    // 같은 열을 다시 누르면 방향이 뒤집힌다.
+    // Click a header to reorder by that column; click again to flip.
     table.querySelectorAll<HTMLButtonElement>('.sort-button').forEach((button) => {
       button.addEventListener('click', () => {
         const index = Number(button.dataset.column);
         const descending = button.dataset.direction !== 'desc';
 
-        // 다른 열의 표시를 지운다
+        // clear the other columns
         table.querySelectorAll<HTMLButtonElement>('.sort-button').forEach((other) => {
           if (other !== button) {
             delete other.dataset.direction;
@@ -225,12 +224,12 @@ function isOpenable(row: Row) {
         });
 
         button.dataset.direction = descending ? 'desc' : 'asc';
-        /* aria-sort는 버튼이 아니라 열 머리가 갖는 속성이다 */
+        /* aria-sort belongs on the header cell, not the button */
         button
           .closest('th')
           ?.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
 
-        // 펼침 행은 자기 행에 딸린 것이라 짝을 지어 함께 옮긴다
+        // a detail row belongs to its row, so move them as a pair
         const pairs = Array.from(body.rows)
           .filter((row) => !isDetail(row))
           .map((row) => ({
@@ -252,7 +251,7 @@ function isOpenable(row: Row) {
       });
     });
 
-    /** 행을 펼치거나 접는다 */
+    /** open or close a row */
     function toggle(row: HTMLTableRowElement) {
       const detail = row.nextElementSibling;
       if (!isDetail(detail)) return;
@@ -264,7 +263,7 @@ function isOpenable(row: Row) {
 
     body.addEventListener('click', (event) => {
       const target = event.target as HTMLElement | null;
-      // 링크는 펼치지 않고 그대로 이동한다
+      // links navigate instead of opening
       if (!target || target.closest('a')) return;
 
       const row = target.closest('tr');
@@ -273,7 +272,7 @@ function isOpenable(row: Row) {
         return;
       }
 
-      // 말줄임표로 잘린 셀을 누르면 전체 내용을 펼친다
+      // click a truncated cell to show it in full
       const cell = target.closest('td');
       if (!cell) return;
 
@@ -283,7 +282,7 @@ function isOpenable(row: Row) {
       }
     });
 
-    // 키보드로도 펼칠 수 있게 한다
+    // open with the keyboard too
     body.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       const target = event.target as HTMLElement | null;

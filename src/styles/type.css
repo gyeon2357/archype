@@ -1,14 +1,11 @@
 /* ===========================================================
-   ARCHYPE — 조판 시스템
+   ARCHYPE — type system
 
-   원칙
-   1. 글자 크기는 두 단계만 쓴다. 세 번째를 추가하지 않는다.
-   2. 글자 색은 검정 하나뿐이다. 명도로 위계를 만들지 않는다.
-   3. 남은 구분 수단은 대소문자 · 자간 · 기울임 · 여백 · 괘선이다.
+   Two sizes. One ink. Hierarchy from case, tracking,
+   italic, whitespace and hairlines only.
    =========================================================== */
 
-/* 라틴은 브라우저가 가진 Helvetica로, 한글은 Pretendard로 떨어진다.
-   Helvetica에 한글 글리프가 없어서 폴백이 자연스럽게 갈린다. */
+/* Latin falls to Helvetica, hangul to Pretendard */
 @font-face {
   font-family: 'Pretendard';
   src:
@@ -20,27 +17,26 @@
 }
 
 :root {
-  /* 크기 — 둘뿐이다 */
-  --text-size: 12px; /* 본문 겸 캡션. 한글 가독 하한 */
-  --label-size: 10.5px; /* 라틴 전용 라벨·번호. 한글에 쓰지 않는다 */
+  /* Two sizes only — never add a third */
+  --text-size: 12px; /* body and caption */
+  --label-size: 10.5px; /* latin labels, no hangul */
 
   --line-height: 1.6;
-  --line-height-tight: 1.4;
+  --line-height-tight: 1.4; /* wrapped table cells */
 
-  /* 색 — 글자는 검정 하나 */
+  /* One ink */
   --ink: #000000;
   --paper: #ffffff;
-  /* 괘선은 하나뿐이다. 굵기 1px, 명도 0.1 */
-  --rule: rgba(0, 0, 0, 0.1);
-  --placeholder: #ebebeb; /* 이미지가 비었을 때의 회색 바탕 */
+  --rule: rgba(0, 0, 0, 0.1); /* every hairline */
+  --blank: #ebebeb; /* empty image slot */
 
-  /* 치수 */
-  --index-width: 200px;
+  /* Space */
+  --menu-width: 200px;
   --gutter: 18px;
-  --row-padding: 6px;
-  --table-row-y: 3px; /* 표 행의 위아래 여백 */
-  --identity-gap: 22px; /* 워드마크와 인덱스 사이. 본문 정렬 기준이 된다 */
-  --tap-size: 30px; /* 모바일 탭 타겟 최소 높이 */
+  --gutter-sm: 6px;
+  --table-row-pad: 3px;
+  --stack-gap: 22px; /* grid rows, footer blocks */
+  --tap-size: 30px; /* mobile minimum */
 
   --label-tracking: 0.09em;
 }
@@ -57,8 +53,8 @@ html {
 }
 
 body {
-  /* 공지 띠와 격자를 세로로 쌓고, 남는 높이는 격자가 가져간다.
-     내용이 짧으면 화면 높이에 딱 맞아 스크롤이 생기지 않는다 */
+  /* Notice bar sits outside the grid; the grid takes the slack,
+     so short pages never scroll */
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -69,14 +65,14 @@ body {
   font-size: var(--text-size);
   line-height: var(--line-height);
   font-weight: 400;
-  word-break: keep-all; /* 한글이 단어 중간에서 잘리지 않게 */
+  word-break: keep-all; /* keep hangul words whole */
   overflow-wrap: break-word;
   font-kerning: normal;
-  /* Regular 한 종만 올렸다. 가짜 볼드는 막고 기울임 합성만 남긴다 */
+  /* Regular only — block faux bold, keep synthetic italic */
   font-synthesis: style;
 }
 
-/* 제목 태그도 본문과 같은 크기로 둔다. 의미만 남기고 대비는 없앤다 */
+/* Headings carry meaning, not size */
 h1,
 h2,
 h3 {
@@ -86,7 +82,7 @@ h3 {
   line-height: var(--line-height-tight);
 }
 
-/* 굵기로 강조하지 않는다 */
+/* no weight emphasis */
 strong,
 b {
   font-weight: 400;
@@ -127,12 +123,11 @@ img {
 }
 
 /* -----------------------------------------------------------
-   등장 — 위에서 아래로 차례로 떠오른다
+   Reveal — fades in from top to bottom
 
-   숨기는 규칙은 <html>에 reveal-all / reveal-content가 붙어 있을
-   때만 듣는다. 그 클래스는 머리글의 인라인 스크립트가 붙이므로,
-   자바스크립트가 없거나 동작이 줄어든 환경에서는 처음부터 다 보인다.
-   첫 방문에는 사이트 전체가, 페이지를 옮길 때는 본문만 다시 뜬다.
+   Hidden state only applies while <html> carries reveal-all or
+   reveal-content, set by the head script. No script, or reduced
+   motion: everything shows at once.
    ----------------------------------------------------------- */
 
 .reveal-all .notice,
@@ -154,7 +149,7 @@ img {
 }
 
 /* -----------------------------------------------------------
-   라벨과 번호 — 크기를 바꾸는 건 이 둘뿐이고 라틴 대문자에만 쓴다
+   Labels and numerals — latin uppercase only
    ----------------------------------------------------------- */
 
 .section-label {
@@ -167,17 +162,16 @@ img {
   font-size: var(--label-size);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
-  /* 번호에는 밑줄이 생기지 않는다 */
+  /* numerals never underline */
   text-decoration: none !important;
 }
 
-/* 연도는 데스크톱에서 2026, 모바일에서 ’26으로 보인다.
-   글자 자체는 그대로 두고 화면에서만 바꿔 정렬이 어긋나지 않는다 */
+/* 2026 on desktop, ’26 on mobile. Text stays full so sorting holds */
 .year-short::before {
   content: none;
 }
 
-/* 버튼처럼 보이지 않는 버튼. 대괄호가 기능을 알린다 */
+/* a button that reads as text */
 .action-link {
   display: inline-block;
   font-size: var(--label-size);
@@ -196,11 +190,10 @@ img {
 }
 
 /* -----------------------------------------------------------
-   기록 표 — Home과 Artist 색인이 공유하는 단 하나의 목록 조판
+   Record table — the one list, shared by Home and Artist
    ----------------------------------------------------------- */
 
-/* 열 너비를 내용이 아니라 지정값으로 고정한다. 표를 옮겨 다녀도
-   같은 자리에서 같은 폭으로 읽히게 하기 위해서다. */
+/* Fixed widths, not content widths, so columns hold across pages */
 .record-table {
   width: 100%;
   border-collapse: collapse;
@@ -214,34 +207,34 @@ img {
   text-transform: uppercase;
   letter-spacing: var(--label-tracking);
   text-align: left;
-  padding: 0 1.2em var(--table-row-y) 0;
+  padding: 0 1.2em var(--table-row-pad) 0;
   border-bottom: 1px solid var(--rule);
   white-space: nowrap;
 }
 
 .record-table td {
-  padding: var(--table-row-y) 1.2em var(--table-row-y) 0;
+  padding: var(--table-row-pad) 1.2em var(--table-row-pad) 0;
   border-bottom: 1px solid var(--rule);
   vertical-align: baseline;
-  /* 한 줄로 두고 넘치면 말줄임표. 누르면 펼쳐진다 */
+  /* one line, ellipsis on overflow, click to expand */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: default;
 }
 
-/* 줄바꿈 표 — 자르지 않고 접는다. 대신 글줄 사이를 좁혀
-   여러 줄이 한 덩어리로 읽히게 한다 */
+/* Wrapping table — folds instead of cutting, tighter leading
+   so a multi-line cell reads as one block */
 .record-table--wrap td {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
-  overflow-wrap: anywhere; /* 띄어쓰기 없는 긴 제목이 열을 넘지 않게 */
+  overflow-wrap: anywhere; /* long unbroken titles stay inside the column */
   line-height: var(--line-height-tight);
   cursor: auto;
 }
 
-/* 펼친 셀은 줄바꿈을 허용한다 */
+/* expanded cell may wrap */
 .record-table td.is-expanded {
   white-space: normal;
   overflow: visible;
@@ -254,11 +247,11 @@ img {
 }
 
 /* -----------------------------------------------------------
-   펼치는 행 — 내용이 있는 행만 눌러서 열린다
+   Expanding rows — only rows that have something inside
    ----------------------------------------------------------- */
 
-/* 펼칠 수 있는 줄은 조금 물러나 있다가 손이 닿으면 또렷해진다.
-   기호를 덧붙이지 않고 농도만으로 알린다 */
+/* Openable rows sit back, then sharpen under the pointer.
+   Density instead of an added marker */
 .record-table tr.is-openable {
   cursor: pointer;
   opacity: 0.6;
@@ -275,7 +268,7 @@ img {
   opacity: 1;
 }
 
-/* 농도만으로는 키보드로 짚은 줄이 어디인지 알기 어렵다 */
+/* density alone does not show keyboard focus */
 .record-table tr.is-openable:focus-visible {
   outline: 1px solid var(--ink);
   outline-offset: -1px;
@@ -284,7 +277,7 @@ img {
 .record-detail > td {
   padding: var(--gutter) 1.2em var(--gutter) 0;
   border-bottom: 1px solid var(--rule);
-  /* 본문 칸이라 윗줄의 한 줄 규칙을 따르지 않는다 */
+  /* prose cell — drops the one-line rules above */
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
@@ -298,7 +291,7 @@ img {
   align-items: start;
 }
 
-/* 이미지만 있을 때는 한 단으로 둔다 */
+/* image alone: single column */
 .record-detail-inner:has(> .record-detail-image:only-child) {
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
@@ -306,11 +299,11 @@ img {
 
 .record-detail-main {
   display: grid;
-  gap: var(--row-padding);
+  gap: var(--gutter-sm);
   align-content: start;
 }
 
-/* 표에서 뺀 연도는 여기에만 선다 */
+/* year lives here, not in a column */
 .record-detail-year {
   margin: 0;
 }
@@ -319,7 +312,7 @@ img {
   width: 150px;
 }
 
-/* 정렬 가능한 열 머리. 버튼처럼 보이지 않게 글자만 남긴다 */
+/* Sortable header — text only, no button chrome */
 .sort-button {
   appearance: none;
   margin: 0;
@@ -342,7 +335,7 @@ img {
 }
 
 /* -----------------------------------------------------------
-   사실 목록 — 아티스트 상세의 메타데이터
+   Fact list — artist metadata
    ----------------------------------------------------------- */
 
 .fact-list {
@@ -351,8 +344,8 @@ img {
   gap: 2px;
 }
 
-/* 여기 라벨은 값과 나란히 서는 한 줄짜리라, 자간을 벌리면
-   오른쪽의 값과 사이가 뜨고 줄이 흐트러진다 */
+/* Label stands beside its value, so tracking would open a
+   gap between the two */
 .fact-list .section-label {
   letter-spacing: normal;
 }
@@ -370,7 +363,7 @@ img {
 }
 
 /* -----------------------------------------------------------
-   블록과 이미지
+   Blocks and images
    ----------------------------------------------------------- */
 
 .content-block {
@@ -381,17 +374,16 @@ img {
   margin-bottom: 0;
 }
 
-/* 블록 머리의 라벨. Home의 Project 제목이 표와 벌어지는 간격과
-   같은 값을 쓴다. 라벨과 표가 같은 크기·같은 대문자라서, 이 간격이
-   없으면 라벨이 표의 또 다른 머리글처럼 붙어 읽힌다. */
+/* Block label. Same distance as a page title to its table.
+   Both are small uppercase, so without this the label reads
+   as another table header */
 .content-block > .section-label {
   display: block;
   margin-bottom: calc(var(--gutter) * 2);
 }
 
-/* 모든 페이지의 첫 줄을 담는 머리 블록.
-   줄 높이를 px로 못 박아 두어서, 안에 들어가는 글자가 작은 라벨이든
-   본문 크기의 이름이든 첫 줄이 같은 자리에 선다. */
+/* First line of every page. Line height is pinned in px so a
+   small label and a body-size name start at the same spot */
 .page-head {
   margin-bottom: calc(var(--gutter) * 2);
   line-height: 20px;
@@ -402,9 +394,9 @@ img {
   line-height: inherit;
 }
 
-/* 공지 띠 — 본문 칸 밖에서 화면 전체 너비를 쓴다.
-   우측 끝의 Close를 누르면 하루 동안 숨는다 */
-/* dialog의 기본 모양(가운데 뜬 상자, 테두리)을 지우고 띠로 되돌린다 */
+/* Notice bar — full width, outside the content column.
+   Close hides it for a day */
+/* strip the dialog's default box */
 .notice {
   display: flex;
   align-items: baseline;
@@ -470,13 +462,12 @@ figcaption {
   margin-top: 5px;
 }
 
-/* 이미지가 아직 없을 때 자리를 보여주는 회색 바탕.
-   Tina에서 이미지를 넣으면 자동으로 사라진다 */
+/* Grey slot while no image is set; disappears once Tina has one */
 .image-placeholder {
   display: flex;
   align-items: flex-end;
-  padding: var(--row-padding);
-  background: var(--placeholder);
+  padding: var(--gutter-sm);
+  background: var(--blank);
   aspect-ratio: 4 / 5;
 }
 
@@ -485,7 +476,7 @@ figcaption {
 }
 
 @media (max-width: 720px) {
-  /* 화면이 좁으면 벌어진 자간이 한 줄을 금세 넘긴다 */
+  /* wide tracking overruns a narrow line */
   :root {
     --label-tracking: 0.05em;
   }
@@ -494,7 +485,7 @@ figcaption {
     --gutter: 14px;
   }
 
-  /* 열 사이를 좁혀 정렬 화살표가 옆 열을 밀지 않게 한다 */
+  /* tighter columns so the sort arrow clears the next one */
   .record-table th,
   .record-table td {
     padding-right: 0.8em;
@@ -505,12 +496,12 @@ figcaption {
     padding-right: 0;
   }
 
-  /* 열 너비를 모바일 값으로 갈아끼운다 */
+  /* swap in the mobile width */
   .record-table th {
     width: var(--col-width-mobile, var(--col-width));
   }
 
-  /* 펼친 내용은 한 단으로 쌓는다 */
+  /* expanded content stacks */
   .record-detail-inner {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -519,7 +510,7 @@ figcaption {
     width: 130px;
   }
 
-  /* 연도를 ’26 꼴로 줄인다 */
+  /* shorten the year */
   .year-short {
     font-size: 0;
   }

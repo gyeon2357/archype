@@ -1,13 +1,13 @@
 ---
 /**
- * 모든 페이지의 첫 줄.
+ * The first line of every page.
  *
- * 줄 높이가 px로 못 박혀 있어서, 안에 작은 라벨이 오든 본문 크기의
- * 이름이 오든 첫 줄이 늘 같은 자리에 선다. 메뉴의 윗단과도 이 값으로
- * 맞춰 두었으니 페이지마다 따로 짜지 말고 이 컴포넌트를 쓴다.
+ * Line height is pinned in px, so a small label and a body-size name
+ * both start at the same spot — the same value that aligns with the
+ * top of the menu. Use this rather than writing a head per page.
  */
 interface Props {
-  /** 작은 대문자 라벨로 조판할지. 아티스트 이름 같은 고유명사는 끈다 */
+  /** set as a small uppercase label; off for proper nouns */
   label?: boolean;
 }
 

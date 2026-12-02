@@ -1,12 +1,12 @@
 ---
 /**
- * 책의 목차에 해당하는 메뉴.
+ * The menu — the site's table of contents.
  *
- * 대메뉴에는 번호를 붙이지 않고 아티스트 목록에만 대쉬를 남긴다.
- * Artist는 어느 페이지에서든 항상 접힌 상태로 시작한다. 페이지마다
- * 펼침 상태가 달라지면 메뉴의 높이가 바뀌어 항목들이 움직이기 때문이다.
- * 접고 펴는 데 details/summary를 써서 자바스크립트 없이 동작한다.
- * 모바일에서는 펼친 목록이 아래로 겹쳐 내려와 다른 항목을 밀지 않는다.
+ * Top-level items carry no numerals; only the artist list keeps a
+ * dash. Artist always starts closed, on every page: a per-page open
+ * state would change the menu's height and move the items below.
+ * details/summary does the folding, so it works without script.
+ * On mobile the open list flows down without pushing the rest away.
  */
 import { getCollection } from 'astro:content';
 import settings from '../../content/settings/settings.json';
@@ -75,8 +75,8 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
 </nav>
 
 <style>
-  /* 격자에서 차지할 칸. 바깥 묶음(.masthead)이 display: contents라
-     이 nav가 곧바로 격자의 한 칸이 된다 */
+  /* Its grid cell. The wrapping .masthead is display: contents,
+     so this nav is a direct grid item */
   .menu {
     grid-area: 2 / 1;
   }
@@ -90,7 +90,7 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
     cursor: pointer;
   }
 
-  /* 대쉬에는 밑줄이 붙지 않는다. 이름에만 붙는다 */
+  /* underline the name, never the dash */
   .index-link:hover .index-name,
   .index-link:focus-visible .index-name,
   .index-link[aria-current='page'] .index-name {
@@ -104,13 +104,13 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
     text-decoration: none;
   }
 
-  /* 번호 대신 대쉬 하나로 목록임을 알린다 */
+  /* one dash instead of a numeral marks the list */
   .artist-mark {
     flex: 0 0 auto;
     font-size: var(--label-size);
   }
 
-  /* 펼침 삼각형을 없앤다. 아이콘을 쓰지 않는다 */
+  /* no disclosure triangle — the site uses no icons */
   .artist-fold > summary {
     list-style: none;
   }
@@ -131,9 +131,9 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
       border-bottom: 1px solid var(--rule);
     }
 
-    /* 아티스트 목록을 한 줄로 흘려 메뉴 높이를 줄인다.
-       대쉬는 숨기고 이름만 남긴다.
-       펼치면 Shop·Contact가 아래로 밀리고, 가려지지는 않는다 */
+    /* Flow the artist list onto one line to keep the menu short.
+       Dash hidden, name only.
+       Opening pushes Shop and Contact down rather than covering them */
     .artist-list {
       display: flex;
       flex-wrap: wrap;
