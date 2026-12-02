@@ -466,15 +466,15 @@ figcaption {
     cursor: pointer;
   }
 
-  .menu-far .menu-shortcut {
+  html.menu-far .menu-shortcut {
     display: inline-block;
   }
 
-  .menu-pinned .menu-shortcut {
+  html.menu-pinned .menu-shortcut {
     display: none;
   }
 
-  .menu-pinned .menu {
+  html.menu-pinned .menu {
     position: fixed;
     top: 0;
     left: 0;
@@ -484,7 +484,7 @@ figcaption {
     background: var(--paper);
   }
 
-  .menu-pinned .site {
+  html.menu-pinned .site {
     grid-template-rows: auto var(--menu-height, 0px) 1fr auto;
   }
 }

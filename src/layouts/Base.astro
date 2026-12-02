@@ -3,7 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import SiteIndex from '../components/SiteIndex.astro';
 import settings from '../../content/settings/settings.json';
 import { SITE_NAME } from '../site';
-import '../styles/type.css';
+import '../styles/style.css';
 
 interface Props {
   title?: string;
@@ -168,7 +168,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
 
     <script>
       const root = document.documentElement;
-      const FAR = 1.5;
+      const FAR = 1.1;
       const SLACK = 8;
       let pinnedAt = -1;
 
