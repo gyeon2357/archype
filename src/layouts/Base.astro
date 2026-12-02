@@ -1,15 +1,4 @@
 ---
-/**
- * Site shell.
- *
- * The notice bar spans the full width outside the grid. Below it,
- * desktop is a 2-column, 3-row grid:
- *   row 1: wordmark   |  (empty)
- *   row 2: menu       |  page content
- *   row 3: footer     |  (empty)
- * Only the content row takes the slack, so the wordmark and menu
- * hold their place whatever the page length.
- */
 import { ClientRouter } from 'astro:transitions';
 import SiteIndex from '../components/SiteIndex.astro';
 import settings from '../../content/settings/settings.json';
@@ -31,14 +20,12 @@ const notice = settings.notice ?? '';
 const noticeUrl = settings.noticeUrl ?? '';
 const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
 ---
-
 <!doctype html>
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Safari tints its top bar with this. Black while the notice
-         bar is up; the script below turns it white once closed -->
+
     <meta
       name="theme-color"
       id="theme-color"
@@ -62,20 +49,16 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- swap only what changed, no full reload -->
+
     <ClientRouter />
     <script is:inline>
-      /* Must run before the body paints. Reduced motion hides nothing */
+
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        /* This runs again on every navigation. Left alone it would fade
-           the logo and menu back in each time. Full reveal once, then
-           content only. window survives navigation, resets on reload */
         document.documentElement.classList.add(
           window.__archypeSeen ? 'reveal-content' : 'reveal-all'
         );
         window.__archypeSeen = true;
 
-        /* If the reveal script never arrives, drop the hidden state */
         setTimeout(function () {
           if (!document.querySelector('.is-revealed')) {
             document.documentElement.classList.remove('reveal-all', 'reveal-content');
@@ -109,14 +92,11 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     }
 
     <script is:inline>
-      /* A closed notice stays closed for a day. Changing the text
-         makes it differ from the stored value, so it returns.
-         Runs right after the element, so no flash. */
+
       (function () {
         var KEY = 'archype-notice';
         var DAY = 24 * 60 * 60 * 1000;
 
-        /* black while up, white once closed */
         function paintTopBar(dark) {
           var meta = document.getElementById('theme-color');
           if (meta) meta.setAttribute('content', dark ? '#000000' : '#ffffff');
@@ -124,7 +104,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
 
         function setup() {
           var bar = document.getElementById('notice');
-          /* the bar is rebuilt on every navigation, so bind again */
+
           if (!bar || bar.dataset.ready) return;
           bar.dataset.ready = '1';
 
@@ -135,9 +115,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
               bar.hidden = true;
               paintTopBar(false);
             }
-          } catch (error) {
-            /* no localStorage: just show it */
-          }
+          } catch (error) {}
           var close = document.getElementById('notice-close');
           if (close) {
             close.addEventListener('click', function () {
@@ -148,9 +126,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
                   KEY,
                   JSON.stringify({ text: current, until: Date.now() + DAY })
                 );
-              } catch (error) {
-                /* no storage: hide for this visit only */
-              }
+              } catch (error) {}
             });
           }
         }
@@ -161,7 +137,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     </script>
 
     <script>
-      /* Document order is reveal order */
+
       const CHROME =
         '.notice, .logo, .index, .page-head, .content-block, .footer';
       const CONTENT = '.page-head, .content-block';
@@ -181,7 +157,6 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
           );
         });
 
-        /* the hidden state must paint once before the transition runs */
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             targets.forEach((element) => element.classList.add('is-revealed'));
@@ -189,8 +164,6 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         });
       }
 
-      /* A swap overwrites <html>'s classes with the new document's.
-         Re-set the content class here, before it paints */
       document.addEventListener('astro:after-swap', () => {
         const root = document.documentElement;
         root.classList.remove('reveal-all');
@@ -201,11 +174,9 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     </script>
 
     <div class="site">
-      <!-- Logo and menu are one group. display: contents makes both
-           direct grid items, so the layout is unchanged -->
+
       <header class="masthead">
-        <!-- h1 on home, p elsewhere. Same box metrics either way, so
-             the wordmark and menu never shift between pages -->
+
         {
           isHome ? (
             <h1 class="logo">
@@ -253,8 +224,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
             ))
           }
         </div>
-        <!-- Copyright and the index shortcut share a line. On mobile
-             the shortcut sits at its right end -->
+
         <div class="footer-meta">
           <small class="copyright">{copyright}</small>
           <a class="index-shortcut section-label" href="#index">Index</a>
@@ -263,8 +233,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
     </div>
 
     <style>
-      /* Height is measured on body. The notice bar sits outside the
-         grid, so 100vh on the grid always overflowed by its height */
+
       .site {
         display: grid;
         grid-template-columns: var(--menu-width) minmax(0, 1fr);
@@ -276,16 +245,14 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         min-height: 0;
         align-items: start;
         align-content: start;
-        /* stop scroll anchoring from sliding the view when the menu opens */
+
         overflow-anchor: none;
       }
 
-      /* The group makes no box — logo and menu are the grid items */
       .masthead {
         display: contents;
       }
 
-      /* h1 and p pinned to identical metrics */
       .logo {
         grid-area: 1 / 1;
         margin: 0;
@@ -306,7 +273,7 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         align-self: end;
         display: flex;
         flex-direction: column;
-        /* same step as the grid rows, between links and copyright */
+
         row-gap: var(--stack-gap);
       }
 
@@ -327,10 +294,6 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         letter-spacing: 0.06em;
       }
 
-      /* Small mark set to cap height, sitting on the text baseline.
-         The artwork has an empty band on top, so the box runs a little
-         past cap height (0.72em) for the ink to line up. Still well
-         under the 19.2px line box, so the menu never moves */
       .logo-mark {
         display: inline-block;
         width: auto;
@@ -339,7 +302,6 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         vertical-align: -1.25px;
       }
 
-      /* underline the text only, never under the mark */
       .logo-link:hover,
       .logo-link:focus-visible {
         text-decoration: none;
@@ -360,10 +322,6 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         display: none;
       }
 
-      /* Desktop footer pins to the bottom left and stays visible.
-         Out of flow, so grid row 3 empties while the wordmark and
-         menu hold. Width tracks the menu column */
-      /* Pin only in tall windows — a short one would overlap the menu */
       @media (min-width: 721px) and (min-height: 600px) {
         .footer {
           position: fixed;
@@ -373,45 +331,38 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         }
       }
 
-      /* Mobile keeps the index in flow at the top of the document.
-         Only the content row takes the slack, so the wordmark and
-         menu sit still regardless of content */
       @media (max-width: 720px) {
         .site {
           grid-template-columns: minmax(0, 1fr);
           grid-template-rows: auto auto 1fr auto;
-          /* Logo, menu, content and footer stack here, so give them
-             one step more than the horizontal gutter */
+
           row-gap: calc(var(--gutter) * 1.4);
         }
 
         .content {
           grid-area: 3 / 1;
-          /* the footer brings its own hairline and padding */
+
           padding-bottom: 0;
         }
 
         .footer {
           grid-area: 4 / 1;
           flex-direction: column;
-          /* Stacked here, so the desktop 1px is too tight between the
-             link row and the copyright row */
+
           row-gap: 6px;
           column-gap: 0.9em;
           padding-top: 8px;
           border-top: 1px solid var(--rule);
         }
 
-        /* links run along one line */
         .footer-links {
           flex-direction: row;
           flex-wrap: wrap;
           column-gap: 0.9em;
-          /* keep rows apart once links wrap */
+
           row-gap: 3px;
         }
 
-        /* copyright left, index shortcut at the right of the same line */
         .footer-meta {
           justify-content: space-between;
           gap: 0.9em;

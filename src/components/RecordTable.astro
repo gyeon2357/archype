@@ -1,33 +1,22 @@
 ---
-/**
- * The one list typography on the site.
- * Home's activity and the Artist index share this table.
- *
- * A sortable header can be clicked to reorder. A cell can carry one
- * link or several. Give a row a detail and the whole row becomes a
- * button that opens text and an image below it. Sorting and opening
- * are handled by the small script at the bottom.
- */
 export interface Column {
-  /** key to read from a row's cells */
   key: string;
-  /** latin label for the header */
+
   label: string;
-  /** small latin numerals, as in a number column */
+
   isNumber?: boolean;
-  /** year column — shortened to ’26 on mobile */
+
   isYear?: boolean;
-  /** column width; table-layout: fixed makes it binding */
+
   width?: string;
-  /** mobile-only width; falls back to width */
+
   widthMobile?: string;
-  /** classifier column, such as type or genre */
+
   isClassifier?: boolean;
-  /** header is clickable to sort */
+
   sortable?: boolean;
 }
 
-/** several links in one cell, e.g. collaborators */
 export interface CellLink {
   text: string;
   href?: string;
@@ -35,23 +24,20 @@ export interface CellLink {
 
 export type CellValue = string | number | null | undefined | CellLink[];
 
-/** opens below the row when clicked; empty means no opening */
 export interface RowDetail {
-  /** body — pass the rendered markdown component itself */
   Body?: any;
   image?: string;
   imageCaption?: string;
-  /** source dimensions; reserves the slot so text never shifts */
+
   imageWidth?: number;
   imageHeight?: number;
-  /** year — dropped from the columns, shown only in here */
+
   year?: string;
 }
 
 export interface Row {
-  /** default link, applied to the linkKey column */
   href?: string;
-  /** per-column links — { artist: '/artist/soon' } */
+
   hrefs?: Record<string, string | undefined>;
   cells: Record<string, CellValue>;
   detail?: RowDetail;
@@ -60,14 +46,14 @@ export interface Row {
 interface Props {
   columns: Column[];
   rows: Row[];
-  /** which column gets the default link */
+
   linkKey?: string;
-  /** wrap overflowing cells instead of cutting them with an ellipsis */
+
   wrap?: boolean;
 }
 
 const { columns, rows, linkKey, wrap } = Astro.props;
-/* without linkKey no column gets a default link */
+
 const anchorKey = linkKey;
 
 function cellClass(column: Column) {
@@ -86,12 +72,10 @@ function cellHref(row: Row, column: Column) {
   return row.hrefs?.[column.key] ?? (column.key === anchorKey ? row.href : undefined);
 }
 
-/** nothing to open without body or image */
 function isOpenable(row: Row) {
   return Boolean(row.detail && (row.detail.Body || row.detail.image));
 }
 ---
-
 <table class:list={['record-table', wrap && 'record-table--wrap']}>
   <thead>
     <tr>
@@ -198,8 +182,7 @@ function isOpenable(row: Row) {
 </table>
 
 <script>
-  /* The table is rebuilt on navigation but this module is not
-     re-evaluated. On every astro:page-load, bind tables not yet bound */
+
   function setupTables() {
   document.querySelectorAll<HTMLTableElement>('.record-table').forEach((table) => {
     const body = table.querySelector('tbody');
@@ -209,13 +192,11 @@ function isOpenable(row: Row) {
     const isDetail = (node: Element | null): node is HTMLTableRowElement =>
       Boolean(node && node.classList.contains('record-detail'));
 
-    // Click a header to reorder by that column; click again to flip.
     table.querySelectorAll<HTMLButtonElement>('.sort-button').forEach((button) => {
       button.addEventListener('click', () => {
         const index = Number(button.dataset.column);
         const descending = button.dataset.direction !== 'desc';
 
-        // clear the other columns
         table.querySelectorAll<HTMLButtonElement>('.sort-button').forEach((other) => {
           if (other !== button) {
             delete other.dataset.direction;
@@ -224,12 +205,11 @@ function isOpenable(row: Row) {
         });
 
         button.dataset.direction = descending ? 'desc' : 'asc';
-        /* aria-sort belongs on the header cell, not the button */
+
         button
           .closest('th')
           ?.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
 
-        // a detail row belongs to its row, so move them as a pair
         const pairs = Array.from(body.rows)
           .filter((row) => !isDetail(row))
           .map((row) => ({
@@ -251,7 +231,6 @@ function isOpenable(row: Row) {
       });
     });
 
-    /** open or close a row */
     function toggle(row: HTMLTableRowElement) {
       const detail = row.nextElementSibling;
       if (!isDetail(detail)) return;
@@ -263,7 +242,6 @@ function isOpenable(row: Row) {
 
     body.addEventListener('click', (event) => {
       const target = event.target as HTMLElement | null;
-      // links navigate instead of opening
       if (!target || target.closest('a')) return;
 
       const row = target.closest('tr');
@@ -272,7 +250,6 @@ function isOpenable(row: Row) {
         return;
       }
 
-      // click a truncated cell to show it in full
       const cell = target.closest('td');
       if (!cell) return;
 
@@ -282,7 +259,6 @@ function isOpenable(row: Row) {
       }
     });
 
-    // open with the keyboard too
     body.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       const target = event.target as HTMLElement | null;

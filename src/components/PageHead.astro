@@ -1,19 +1,10 @@
 ---
-/**
- * The first line of every page.
- *
- * Line height is pinned in px, so a small label and a body-size name
- * both start at the same spot — the same value that aligns with the
- * top of the menu. Use this rather than writing a head per page.
- */
 interface Props {
-  /** set as a small uppercase label; off for proper nouns */
   label?: boolean;
 }
 
 const { label = true } = Astro.props;
 ---
-
 <header class="page-head">
   <h1 class={label ? 'section-label' : undefined}>
     <slot />

@@ -5,8 +5,6 @@ import PageHead from '../../components/PageHead.astro';
 import RecordTable from '../../components/RecordTable.astro';
 import type { Column, Row } from '../../components/RecordTable.astro';
 
-/* If the menu is a table of contents, this page is the index.
-   Same eight people, with extra columns to tell roles apart. */
 const artists = (await getCollection('artists')).sort(
   (a, b) => a.data.no - b.data.no
 );
@@ -32,7 +30,6 @@ const rows: Row[] = artists.map((artist) => ({
   },
 }));
 ---
-
 <Base title="Artist">
   <PageHead>Artist Index</PageHead>
 

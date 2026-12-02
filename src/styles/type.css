@@ -1,11 +1,7 @@
 /* ===========================================================
    ARCHYPE — type system
-
-   Two sizes. One ink. Hierarchy from case, tracking,
-   italic, whitespace and hairlines only.
    =========================================================== */
 
-/* Latin falls to Helvetica, hangul to Pretendard */
 @font-face {
   font-family: 'Pretendard';
   src:
@@ -17,26 +13,23 @@
 }
 
 :root {
-  /* Two sizes only — never add a third */
-  --text-size: 12px; /* body and caption */
-  --label-size: 10.5px; /* latin labels, no hangul */
+  --text-size: 12px;
+  --label-size: 10.5px;
 
   --line-height: 1.6;
-  --line-height-tight: 1.4; /* wrapped table cells */
+  --line-height-tight: 1.4;
 
-  /* One ink */
   --ink: #000000;
   --paper: #ffffff;
-  --rule: rgba(0, 0, 0, 0.1); /* every hairline */
-  --blank: #ebebeb; /* empty image slot */
+  --rule: rgba(0, 0, 0, 0.1);
+  --blank: #ebebeb;
 
-  /* Space */
   --menu-width: 200px;
   --gutter: 18px;
   --gutter-sm: 6px;
   --table-row-pad: 3px;
-  --stack-gap: 22px; /* grid rows, footer blocks */
-  --tap-size: 30px; /* mobile minimum */
+  --stack-gap: 22px;
+  --tap-size: 30px;
 
   --label-tracking: 0.09em;
 }
@@ -53,8 +46,6 @@ html {
 }
 
 body {
-  /* Notice bar sits outside the grid; the grid takes the slack,
-     so short pages never scroll */
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -65,14 +56,13 @@ body {
   font-size: var(--text-size);
   line-height: var(--line-height);
   font-weight: 400;
-  word-break: keep-all; /* keep hangul words whole */
+  word-break: keep-all;
   overflow-wrap: break-word;
   font-kerning: normal;
-  /* Regular only — block faux bold, keep synthetic italic */
+
   font-synthesis: style;
 }
 
-/* Headings carry meaning, not size */
 h1,
 h2,
 h3 {
@@ -82,7 +72,6 @@ h3 {
   line-height: var(--line-height-tight);
 }
 
-/* no weight emphasis */
 strong,
 b {
   font-weight: 400;
@@ -123,11 +112,7 @@ img {
 }
 
 /* -----------------------------------------------------------
-   Reveal — fades in from top to bottom
-
-   Hidden state only applies while <html> carries reveal-all or
-   reveal-content, set by the head script. No script, or reduced
-   motion: everything shows at once.
+   Reveal
    ----------------------------------------------------------- */
 
 .reveal-all .notice,
@@ -149,7 +134,7 @@ img {
 }
 
 /* -----------------------------------------------------------
-   Labels and numerals — latin uppercase only
+   Labels and numerals
    ----------------------------------------------------------- */
 
 .section-label {
@@ -162,16 +147,14 @@ img {
   font-size: var(--label-size);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
-  /* numerals never underline */
+
   text-decoration: none !important;
 }
 
-/* 2026 on desktop, ’26 on mobile. Text stays full so sorting holds */
 .year-short::before {
   content: none;
 }
 
-/* a button that reads as text */
 .action-link {
   display: inline-block;
   font-size: var(--label-size);
@@ -190,10 +173,9 @@ img {
 }
 
 /* -----------------------------------------------------------
-   Record table — the one list, shared by Home and Artist
+   Record table
    ----------------------------------------------------------- */
 
-/* Fixed widths, not content widths, so columns hold across pages */
 .record-table {
   width: 100%;
   border-collapse: collapse;
@@ -216,25 +198,22 @@ img {
   padding: var(--table-row-pad) 1.2em var(--table-row-pad) 0;
   border-bottom: 1px solid var(--rule);
   vertical-align: baseline;
-  /* one line, ellipsis on overflow, click to expand */
+
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: default;
 }
 
-/* Wrapping table — folds instead of cutting, tighter leading
-   so a multi-line cell reads as one block */
 .record-table--wrap td {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
-  overflow-wrap: anywhere; /* long unbroken titles stay inside the column */
+  overflow-wrap: anywhere;
   line-height: var(--line-height-tight);
   cursor: auto;
 }
 
-/* expanded cell may wrap */
 .record-table td.is-expanded {
   white-space: normal;
   overflow: visible;
@@ -247,11 +226,9 @@ img {
 }
 
 /* -----------------------------------------------------------
-   Expanding rows — only rows that have something inside
+   Expanding rows
    ----------------------------------------------------------- */
 
-/* Openable rows sit back, then sharpen under the pointer.
-   Density instead of an added marker */
 .record-table tr.is-openable {
   cursor: pointer;
   opacity: 0.6;
@@ -268,7 +245,6 @@ img {
   opacity: 1;
 }
 
-/* density alone does not show keyboard focus */
 .record-table tr.is-openable:focus-visible {
   outline: 1px solid var(--ink);
   outline-offset: -1px;
@@ -277,7 +253,7 @@ img {
 .record-detail > td {
   padding: var(--gutter) 1.2em var(--gutter) 0;
   border-bottom: 1px solid var(--rule);
-  /* prose cell — drops the one-line rules above */
+
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
@@ -291,7 +267,6 @@ img {
   align-items: start;
 }
 
-/* image alone: single column */
 .record-detail-inner:has(> .record-detail-image:only-child) {
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
@@ -303,7 +278,6 @@ img {
   align-content: start;
 }
 
-/* year lives here, not in a column */
 .record-detail-year {
   margin: 0;
 }
@@ -312,7 +286,6 @@ img {
   width: 150px;
 }
 
-/* Sortable header — text only, no button chrome */
 .sort-button {
   appearance: none;
   margin: 0;
@@ -335,7 +308,7 @@ img {
 }
 
 /* -----------------------------------------------------------
-   Fact list — artist metadata
+   Fact list
    ----------------------------------------------------------- */
 
 .fact-list {
@@ -344,8 +317,6 @@ img {
   gap: 2px;
 }
 
-/* Label stands beside its value, so tracking would open a
-   gap between the two */
 .fact-list .section-label {
   letter-spacing: normal;
 }
@@ -374,16 +345,11 @@ img {
   margin-bottom: 0;
 }
 
-/* Block label. Same distance as a page title to its table.
-   Both are small uppercase, so without this the label reads
-   as another table header */
 .content-block > .section-label {
   display: block;
   margin-bottom: calc(var(--gutter) * 2);
 }
 
-/* First line of every page. Line height is pinned in px so a
-   small label and a body-size name start at the same spot */
 .page-head {
   margin-bottom: calc(var(--gutter) * 2);
   line-height: 20px;
@@ -394,9 +360,6 @@ img {
   line-height: inherit;
 }
 
-/* Notice bar — full width, outside the content column.
-   Close hides it for a day */
-/* strip the dialog's default box */
 .notice {
   display: flex;
   align-items: baseline;
@@ -462,7 +425,6 @@ figcaption {
   margin-top: 5px;
 }
 
-/* Grey slot while no image is set; disappears once Tina has one */
 .image-placeholder {
   display: flex;
   align-items: flex-end;
@@ -476,7 +438,6 @@ figcaption {
 }
 
 @media (max-width: 720px) {
-  /* wide tracking overruns a narrow line */
   :root {
     --label-tracking: 0.05em;
   }
@@ -485,7 +446,6 @@ figcaption {
     --gutter: 14px;
   }
 
-  /* tighter columns so the sort arrow clears the next one */
   .record-table th,
   .record-table td {
     padding-right: 0.8em;
@@ -496,12 +456,10 @@ figcaption {
     padding-right: 0;
   }
 
-  /* swap in the mobile width */
   .record-table th {
     width: var(--col-width-mobile, var(--col-width));
   }
 
-  /* expanded content stacks */
   .record-detail-inner {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -510,7 +468,6 @@ figcaption {
     width: 130px;
   }
 
-  /* shorten the year */
   .year-short {
     font-size: 0;
   }

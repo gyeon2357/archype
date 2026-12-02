@@ -9,7 +9,7 @@ import { imageBox } from '../lib/imageSize';
 
 const home = await getEntry('home', 'index');
 const { Content } = home ? await render(home) : { Content: null };
-/* an empty body would leave the block's margin behind */
+
 const hasBody = Boolean(home?.body?.trim());
 
 const artists = (await getCollection('artists')).sort(
@@ -17,17 +17,12 @@ const artists = (await getCollection('artists')).sort(
 );
 const works = await getCollection('works');
 
-/* slug to name lookup */
 const nameBySlug = new Map(artists.map((artist) => [artist.id, artist.data.name]));
 
-/* Newest year first. A collaboration takes a single row with
-   every participant linked. */
 const sortedWorks = [...works].sort((a, b) =>
   (b.data.year ?? '').localeCompare(a.data.year ?? '')
 );
 
-/* Same rule as the artist page: no body and no image leaves detail
-   empty, so the row neither opens nor shows a year */
 const workDetails = await Promise.all(
   sortedWorks.map(async (work) => {
     const hasText = Boolean(work.body?.trim());
@@ -59,8 +54,6 @@ const activityRows: Row[] = sortedWorks.map((work, index) => ({
   },
 }));
 
-/* Fixed widths, independent of content. Same ratio as the artist
-   page's table so both read on one grid. */
 const activityColumns: Column[] = [
   { key: 'title', label: 'Title', sortable: true, width: '39%' },
   { key: 'artist', label: 'Artist', width: '39%' },
@@ -84,7 +77,6 @@ const artistRows: Row[] = artists.map((artist) => ({
 
 const hasActivity = activityRows.length > 0;
 ---
-
 <Base>
   <PageHead>{hasActivity ? 'Project' : 'Index'}</PageHead>
 
@@ -105,7 +97,6 @@ const hasActivity = activityRows.length > 0;
     />
   </section>
 
-  <!-- small image slot, bottom right -->
   <section class="content-block home-image-slot">
     {
       home?.data.image ? (

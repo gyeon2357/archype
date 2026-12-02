@@ -1,13 +1,4 @@
 ---
-/**
- * The menu — the site's table of contents.
- *
- * Top-level items carry no numerals; only the artist list keeps a
- * dash. Artist always starts closed, on every page: a per-page open
- * state would change the menu's height and move the items below.
- * details/summary does the folding, so it works without script.
- * On mobile the open list flows down without pushing the rest away.
- */
 import { getCollection } from 'astro:content';
 import settings from '../../content/settings/settings.json';
 
@@ -23,8 +14,7 @@ const shopUrl = settings.shopUrl || '/';
 const shopLabel = settings.shopLabel || 'Shop';
 const shopIsExternal = /^https?:\/\//.test(shopUrl);
 ---
-
-<nav class="menu" id="index" aria-label="사이트 인덱스">
+<nav class="menu" id="index" aria-label="사이트 메뉴">
   <ol class="menu-sets">
     <li class="index">
       <details class="artist-fold" open={isArtistSection}>
@@ -75,8 +65,7 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
 </nav>
 
 <style>
-  /* Its grid cell. The wrapping .masthead is display: contents,
-     so this nav is a direct grid item */
+
   .menu {
     grid-area: 2 / 1;
   }
@@ -90,7 +79,6 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
     cursor: pointer;
   }
 
-  /* underline the name, never the dash */
   .index-link:hover .index-name,
   .index-link:focus-visible .index-name,
   .index-link[aria-current='page'] .index-name {
@@ -104,13 +92,11 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
     text-decoration: none;
   }
 
-  /* one dash instead of a numeral marks the list */
   .artist-mark {
     flex: 0 0 auto;
     font-size: var(--label-size);
   }
 
-  /* no disclosure triangle — the site uses no icons */
   .artist-fold > summary {
     list-style: none;
   }
@@ -131,9 +117,6 @@ const shopIsExternal = /^https?:\/\//.test(shopUrl);
       border-bottom: 1px solid var(--rule);
     }
 
-    /* Flow the artist list onto one line to keep the menu short.
-       Dash hidden, name only.
-       Opening pushes Shop and Contact down rather than covering them */
     .artist-list {
       display: flex;
       flex-wrap: wrap;

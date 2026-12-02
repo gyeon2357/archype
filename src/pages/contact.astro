@@ -7,7 +7,6 @@ const contact = await getEntry('contact', 'index');
 const { Content } = contact ? await render(contact) : { Content: null };
 const hasBody = Boolean(contact?.body?.trim());
 ---
-
 <Base title="Contact">
   <PageHead>Contact</PageHead>
 

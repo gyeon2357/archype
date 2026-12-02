@@ -21,8 +21,6 @@ const { Content } = await render(artist);
 const hasBody = Boolean(artist.body?.trim());
 const data = artist.data;
 
-/* Only this artist's projects. A collaboration also names the
-   others, so the row shows who took part. */
 const allArtists = await getCollection('artists');
 const nameBySlug = new Map(allArtists.map((entry) => [entry.id, entry.data.name]));
 
@@ -32,16 +30,12 @@ const works = (await getCollection('works'))
   )
   .sort((a, b) => (b.data.year ?? '').localeCompare(a.data.year ?? ''));
 
-/* Same ratio as Home's table. The year is dropped from the
-   columns and appears only inside the opened row */
 const workColumns: Column[] = [
   { key: 'title', label: 'Title', sortable: true, width: '39%' },
   { key: 'with', label: 'With', width: '39%' },
   { key: 'type', label: 'Type', sortable: true, width: '22%' },
 ];
 
-/* Render each project's body ahead of time. No body and no image
-   leaves detail empty, so the row does not open */
 const workDetails = await Promise.all(
   works.map(async (work) => {
     const hasText = Boolean(work.body?.trim());
@@ -70,9 +64,8 @@ const workRows: Row[] = works.map((work, index) => ({
   },
 }));
 ---
-
 <Base title={data.name}>
-  <!-- the name stays at body size; position and space carry the rank -->
+
   <PageHead label={false}>{data.name}</PageHead>
 
   <div class="artist-head">
@@ -96,7 +89,6 @@ const workRows: Row[] = works.map((work, index) => ({
       />
     </div>
 
-    <!-- portrait slot -->
     <figure class="artist-profile">
       {
         data.profileImage ? (
@@ -148,8 +140,6 @@ const workRows: Row[] = works.map((work, index) => ({
     width: 150px;
   }
 
-  /* As the last block, the global rule clears its margin.
-     Raise specificity to restore the page-head value */
   .content-block.artist-works {
     margin-bottom: calc(var(--gutter) * 2);
   }

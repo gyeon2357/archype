@@ -1,12 +1,8 @@
 ---
-/**
- * Artist metadata as label and value pairs.
- * A definition list keeps that relationship in the markup.
- */
 export interface Fact {
   label: string;
   value?: string | null;
-  /** link the value */
+
   url?: string;
 }
 
@@ -17,7 +13,6 @@ interface Props {
 const { facts } = Astro.props;
 const filled = facts.filter((fact) => fact.value);
 ---
-
 {
   filled.length > 0 && (
     <dl class="fact-list">
