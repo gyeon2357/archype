@@ -386,7 +386,9 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         .site {
           grid-template-columns: minmax(0, 1fr);
           grid-template-rows: auto auto 1fr auto;
-          row-gap: var(--gutter);
+          /* 로고 · 메뉴 · 본문 · 푸터가 세로로 쌓이는 구간이라
+             가로 여백보다 한 단계 넉넉하게 띄운다 */
+          row-gap: calc(var(--gutter) * 1.4);
         }
 
         .content {
