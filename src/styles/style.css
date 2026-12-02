@@ -362,6 +362,7 @@ img {
 
 .page-head {
   margin: 0 0 calc(var(--gutter) * 2);
+  font-size: var(--text-size);
   line-height: 20px;
 }
 
@@ -374,6 +375,7 @@ img {
   inset: auto;
   top: 0;
   border: 0;
+  width: auto;
   height: auto;
   max-width: none;
   z-index: 10;
