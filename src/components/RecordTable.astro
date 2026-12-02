@@ -220,12 +220,15 @@ function isOpenable(row: Row) {
         table.querySelectorAll<HTMLButtonElement>('.sort-button').forEach((other) => {
           if (other !== button) {
             delete other.dataset.direction;
-            other.removeAttribute('aria-sort');
+            other.closest('th')?.removeAttribute('aria-sort');
           }
         });
 
         button.dataset.direction = descending ? 'desc' : 'asc';
-        button.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+        /* aria-sort는 버튼이 아니라 열 머리가 갖는 속성이다 */
+        button
+          .closest('th')
+          ?.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
 
         // 펼침 행은 자기 행에 딸린 것이라 짝을 지어 함께 옮긴다
         const pairs = Array.from(body.rows)

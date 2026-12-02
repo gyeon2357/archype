@@ -275,6 +275,12 @@ img {
   opacity: 1;
 }
 
+/* 농도만으로는 키보드로 짚은 줄이 어디인지 알기 어렵다 */
+.record-table tr.is-openable:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+}
+
 .record-detail > td {
   padding: var(--gutter) 1.2em var(--gutter) 0;
   border-bottom: 1px solid var(--rule);

@@ -398,6 +398,9 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
         .footer {
           grid-area: 4 / 1;
           flex-direction: column;
+          /* 세로로 쌓이므로 데스크톱에서 쓰던 1px은 너무 붙는다.
+             링크 줄과 저작권 줄 사이를 벌린다 */
+          row-gap: 6px;
           column-gap: 0.9em;
           padding-top: 8px;
           border-top: 1px solid var(--rule);
@@ -408,6 +411,8 @@ const noticeIsExternal = /^https?:\/\//.test(noticeUrl);
           flex-direction: row;
           flex-wrap: wrap;
           column-gap: 0.9em;
+          /* 링크가 많아져 줄이 넘어가도 붙지 않게 */
+          row-gap: 3px;
         }
 
         /* 저작권은 왼쪽, 인덱스 바로가기는 같은 줄 오른쪽 끝 */
