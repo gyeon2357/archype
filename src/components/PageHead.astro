@@ -5,8 +5,6 @@ interface Props {
 
 const { label = true } = Astro.props;
 ---
-<header class="page-head">
-  <h1 class={label ? 'section-label' : undefined}>
-    <slot />
-  </h1>
-</header>
+<h2 class:list={['page-head', label && 'section-label']}>
+  <slot />
+</h2>

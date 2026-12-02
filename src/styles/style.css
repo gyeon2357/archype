@@ -137,7 +137,6 @@ img {
 
 .section-label {
   font-size: var(--label-size);
-  text-transform: uppercase;
   letter-spacing: var(--label-tracking);
 }
 
@@ -355,13 +354,8 @@ img {
 }
 
 .page-head {
-  margin-bottom: calc(var(--gutter) * 2);
+  margin: 0 0 calc(var(--gutter) * 2);
   line-height: 20px;
-}
-
-.page-head > * {
-  margin: 0;
-  line-height: inherit;
 }
 
 .notice {
@@ -474,7 +468,8 @@ figcaption {
     display: none;
   }
 
-  html.menu-pinned .menu {
+  html.menu-pinned .header {
+    display: block;
     position: fixed;
     top: 0;
     left: 0;
@@ -482,10 +477,19 @@ figcaption {
     z-index: 11;
     padding: var(--gutter);
     background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  html.menu-pinned .menu {
+    padding: 0;
+    border-bottom: 0;
+    margin-top: calc(var(--gutter) * 1.4);
   }
 
   html.menu-pinned .site {
-    grid-template-rows: auto var(--menu-height, 0px) 1fr auto;
+    grid-template-rows:
+      var(--logo-height, 0px) var(--menu-height, 0px)
+      1fr auto;
   }
 }
 
