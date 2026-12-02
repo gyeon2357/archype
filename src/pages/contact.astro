@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from 'astro:content';
+import PageHead from '../components/PageHead.astro';
 import Base from '../layouts/Base.astro';
 
 const contact = await getEntry('contact', 'index');
@@ -8,9 +9,7 @@ const hasBody = Boolean(contact?.body?.trim());
 ---
 
 <Base title="Contact">
-  <header class="page-head">
-    <h1 class="section-label">Contact</h1>
-  </header>
+  <PageHead>Contact</PageHead>
 
   {
     hasBody && Content && (
