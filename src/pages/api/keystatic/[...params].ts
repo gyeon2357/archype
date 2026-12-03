@@ -1,0 +1,56 @@
+import type { APIRoute } from 'astro';
+import { makeGenericAPIRouteHandler } from '@keystatic/core/api/generic';
+import keystaticConfig from '../../../../keystatic.config';
+
+export const prerender = false;
+
+/**
+ * Replaces the route the Keystatic integration injects.
+ * That one reads credentials through astro:env, which stays empty on
+ * Cloudflare. Read them straight off the Worker runtime instead, with
+ * the other two sources as a fallback.
+ */
+function readEnv(locals: App.Locals, key: string): string | undefined {
+  const runtime = (locals as Record<string, any>)?.runtime?.env;
+  const fromRuntime = runtime?.[key];
+  if (typeof fromRuntime === 'string' && fromRuntime) return fromRuntime;
+
+  const fromProcess =
+    typeof process !== 'undefined' ? process.env?.[key] : undefined;
+  if (typeof fromProcess === 'string' && fromProcess) return fromProcess;
+
+  return undefined;
+}
+
+export const ALL: APIRoute = async (context) => {
+  const clientId = readEnv(context.locals, 'KEYSTATIC_GITHUB_CLIENT_ID');
+  const clientSecret = readEnv(context.locals, 'KEYSTATIC_GITHUB_CLIENT_SECRET');
+  const secret = readEnv(context.locals, 'KEYSTATIC_SECRET');
+
+  // Name the sources that carried anything, so a miss is diagnosable
+  // from the logs without printing a single value.
+  if (!clientId || !clientSecret || !secret) {
+    const runtime = (context.locals as Record<string, any>)?.runtime?.env;
+    const seen = {
+      runtime: runtime ? Object.keys(runtime) : null,
+      process:
+        typeof process !== 'undefined' && process.env
+          ? Object.keys(process.env)
+          : null,
+    };
+    console.error('[keystatic] credentials missing. visible keys:', seen);
+  }
+
+  const handler = makeGenericAPIRouteHandler(
+    {
+      config: keystaticConfig,
+      clientId,
+      clientSecret,
+      secret,
+    },
+    { slugEnvName: 'PUBLIC_KEYSTATIC_GITHUB_APP_SLUG' }
+  );
+
+  const { body, headers, status } = await handler(context.request);
+  return new Response(body, { status, headers });
+};
