@@ -21,6 +21,14 @@ const artists = defineCollection({
     links: z.array(link).default([]),
     profileImage: z.string().optional(),
     profileCaption: z.string().optional(),
+    gallery: z
+      .array(
+        z.object({
+          image: z.string().optional(),
+          caption: z.string().optional(),
+        })
+      )
+      .default([]),
   }),
 });
 

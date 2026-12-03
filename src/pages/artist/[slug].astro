@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import InfoList from '../../components/InfoList.astro';
 import { imageBox } from '../../lib/imageSize';
 import PageHead from '../../components/PageHead.astro';
+import Gallery from '../../components/Gallery.astro';
 import RecordTable from '../../components/RecordTable.astro';
 import type { Column, Row } from '../../components/RecordTable.astro';
 import { refToSlug } from '../../lib/artists';
@@ -118,6 +119,8 @@ const workRows: Row[] = works.map((work, index) => ({
       </section>
     )
   }
+
+  <Gallery items={data.gallery} />
 
   {
     workRows.length > 0 && (

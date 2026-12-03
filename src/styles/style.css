@@ -459,6 +459,70 @@ figcaption {
 }
 
 /* -----------------------------------------------------------
+   Gallery
+   ----------------------------------------------------------- */
+
+.gallery-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--gutter);
+  align-items: start;
+}
+
+.gallery-item {
+  width: 100%;
+}
+
+.gallery-dots {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .gallery-track {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .gallery-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-item {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+
+  .gallery-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: var(--gutter-sm) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gallery-dot {
+    display: block;
+    width: 5px;
+    height: 5px;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  .gallery-dot[aria-current] {
+    background: var(--ink);
+  }
+}
+
+/* -----------------------------------------------------------
    Menu shortcut
    ----------------------------------------------------------- */
 

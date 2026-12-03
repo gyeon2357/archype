@@ -78,6 +78,23 @@ export default defineConfig({
             type: 'image',
           },
           { name: 'profileCaption', label: '프로필 캡션', type: 'string' },
+          {
+            name: 'gallery',
+            label: '이미지',
+            type: 'object',
+            list: true,
+            description:
+              '소개 글과 프로젝트 표 사이에 놓입니다. 모바일에서는 한 칸 안에서 자동으로 넘어갑니다.',
+            ui: {
+              itemProps: (item) => ({
+                label: item?.caption || item?.image || '이미지',
+              }),
+            },
+            fields: [
+              { name: 'image', label: '이미지', type: 'image' },
+              { name: 'caption', label: '캡션', type: 'string' },
+            ],
+          },
           { name: 'body', label: '소개', type: 'rich-text', isBody: true },
         ],
       },
