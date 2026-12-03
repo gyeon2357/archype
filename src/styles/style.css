@@ -32,6 +32,14 @@
   --tap-size: 30px;
 
   --label-tracking: 0.09em;
+
+  --logo-row: calc(var(--text-size) * var(--line-height));
+}
+
+/* One line of notice text, plus its padding. The script replaces this
+   with the measured value once it runs */
+body.has-notice {
+  --notice-height: calc(var(--text-size) * 1.45 + 5px);
 }
 
 *,
@@ -46,9 +54,10 @@ html {
 }
 
 body {
+  --notice-height: 0px;
   display: grid;
   grid-template-columns: var(--menu-width) minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto var(--logo-row) 1fr auto;
   column-gap: calc(var(--gutter) * 2.5);
   row-gap: var(--stack-gap);
   align-items: start;
