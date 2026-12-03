@@ -11,10 +11,7 @@ const artists = defineCollection({
   schema: z.object({
     name: z.string(),
     order: z.number(),
-    roles: z.array(z.string()).default([]),
     genres: z.array(z.string()).default([]),
-    since: z.string().optional(),
-    base: z.string().optional(),
     extra: z
       .array(z.object({ label: z.string().optional(), value: z.string().optional() }))
       .default([]),

@@ -76,7 +76,7 @@ function isOpenable(row: Row) {
   return Boolean(row.detail && (row.detail.Body || row.detail.image));
 }
 ---
-<table class:list={['record-table', wrap && 'record-table--wrap']}>
+<table class:list={['data-table', wrap && 'data-table--wrap']}>
   <thead>
     <tr>
       {
@@ -143,21 +143,21 @@ function isOpenable(row: Row) {
               })}
             </tr>
             {openable && (
-              <tr class="record-detail" hidden>
+              <tr class="detail-row" hidden>
                 <td colspan={columns.length}>
-                  <div class="record-detail-inner">
-                    <div class="record-detail-main">
+                  <div class="detail-inner">
+                    <div class="detail-main">
                       {row.detail?.year && (
-                        <p class="section-label record-detail-year">{row.detail.year}</p>
+                        <p class="section-label detail-year">{row.detail.year}</p>
                       )}
                       {Body && (
-                        <div class="record-detail-text body-text">
+                        <div class="detail-text body-text">
                           <Body />
                         </div>
                       )}
                     </div>
                     {row.detail?.image && (
-                      <figure class="record-detail-image">
+                      <figure class="detail-image">
                         <img
                           src={row.detail.image}
                           alt={row.detail.imageCaption ?? ''}
@@ -184,13 +184,13 @@ function isOpenable(row: Row) {
 <script>
 
   function setupTables() {
-  document.querySelectorAll<HTMLTableElement>('.record-table').forEach((table) => {
+  document.querySelectorAll<HTMLTableElement>('.data-table').forEach((table) => {
     const body = table.querySelector('tbody');
     if (!body || table.dataset.ready) return;
     table.dataset.ready = '1';
 
     const isDetail = (node: Element | null): node is HTMLTableRowElement =>
-      Boolean(node && node.classList.contains('record-detail'));
+      Boolean(node && node.classList.contains('detail-row'));
 
     table.querySelectorAll<HTMLButtonElement>('.sort-button').forEach((button) => {
       button.addEventListener('click', () => {

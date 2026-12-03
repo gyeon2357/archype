@@ -2,8 +2,8 @@
 import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import RecordTable from '../components/RecordTable.astro';
-import type { Column, Row } from '../components/RecordTable.astro';
+import DataTable from '../components/DataTable.astro';
+import type { Column, Row } from '../components/DataTable.astro';
 import { pad } from '../lib/artists';
 import { imageBox } from '../lib/imageSize';
 
@@ -60,7 +60,7 @@ const activityColumns: Column[] = [
 const artistColumns: Column[] = [
   { key: 'no', label: 'No', isNumber: true, width: '12%' },
   { key: 'name', label: 'Artist', width: '38%' },
-  { key: 'roles', label: 'Role', width: '50%' },
+  { key: 'genres', label: 'Genre', width: '50%' },
 ];
 
 const artistRows: Row[] = artists.map((artist) => ({
@@ -68,7 +68,7 @@ const artistRows: Row[] = artists.map((artist) => ({
   cells: {
     no: pad(artist.data.order),
     name: artist.data.name,
-    roles: artist.data.roles.join(', '),
+    genres: artist.data.genres.join(', '),
   },
 }));
 
@@ -86,7 +86,7 @@ const hasActivity = activityRows.length > 0;
   }
 
   <section class="content-block">
-    <RecordTable
+    <DataTable
       columns={hasActivity ? activityColumns : artistColumns}
       rows={hasActivity ? activityRows : artistRows}
       linkKey={hasActivity ? undefined : 'name'}

@@ -1,12 +1,8 @@
 ---
 name: ARCHYPE
 order: 1
-roles:
-  - Example
 genres:
   - Example
-since: 2024-
-base: Seoul
 extra:
   - label: add info title
     value: add info body

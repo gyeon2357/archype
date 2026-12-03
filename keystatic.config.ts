@@ -13,7 +13,7 @@ const body = (label: string) =>
 export default config({
   storage: import.meta.env.DEV
     ? { kind: 'local' }
-    : { kind: 'github', repo: 'gyeon2357/archype' },
+    : { kind: 'github', repo: 'gyeon2357/archype', branchPrefix: 'main' },
 
   ui: {
     brand: { name: 'ARCHYPE' },
@@ -32,25 +32,19 @@ export default config({
       columns: ['order', 'name'],
       entryLayout: 'form',
       schema: {
-        name: fields.slug({
-          name: { label: '이름' },
-          slug: { label: '주소에 쓸 이름', description: '예: benni-gate' },
-        }),
         order: fields.integer({
-          label: '인덱스 번호',
+          label: '순서',
           description: '메뉴와 표의 순서를 정합니다.',
           validation: { isRequired: true },
         }),
-        roles: fields.array(fields.text({ label: '역할' }), {
-          label: '역할',
+        name: fields.slug({
+          name: { label: '아티스트명' },
+          slug: { label: '주소에 쓸 이름', description: '예: benni-gate' },
+        }),
+        genres: fields.array(fields.text({ label: '장르 및 역할' }), {
+          label: '장르 및 역할',
           itemLabel: (item) => item.value,
         }),
-        genres: fields.array(fields.text({ label: '장르' }), {
-          label: '장르',
-          itemLabel: (item) => item.value,
-        }),
-        since: fields.text({ label: '활동 시작' }),
-        base: fields.text({ label: '거점' }),
         extra: fields.array(
           fields.object({
             label: fields.text({ label: '항목' }),
@@ -68,7 +62,7 @@ export default config({
             url: fields.url({ label: 'URL' }),
           }),
           {
-            label: '링크',
+            label: '외부 링크',
             itemLabel: (item) => item.fields.label.value || '링크',
           }
         ),

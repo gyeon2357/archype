@@ -1,10 +1,7 @@
 ---
 name: Dowoo
 order: 3
-roles: []
 genres: []
-since: ''
-base: ''
 links: []
 profileImage: ''
 profileCaption: ''

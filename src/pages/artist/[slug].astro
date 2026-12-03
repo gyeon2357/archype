@@ -5,8 +5,8 @@ import InfoList from '../../components/InfoList.astro';
 import { imageBox } from '../../lib/imageSize';
 import PageHead from '../../components/PageHead.astro';
 import Gallery from '../../components/Gallery.astro';
-import RecordTable from '../../components/RecordTable.astro';
-import type { Column, Row } from '../../components/RecordTable.astro';
+import DataTable from '../../components/DataTable.astro';
+import type { Column, Row } from '../../components/DataTable.astro';
 
 export async function getStaticPaths() {
   const artists = await getCollection('artists');
@@ -71,10 +71,7 @@ const workRows: Row[] = works.map((work, index) => ({
     <div class="artist-info">
       <InfoList
         items={[
-          { label: 'Role', value: data.roles.join(', ') },
           { label: 'Genre', value: data.genres.join(', ') },
-          { label: 'Since', value: data.since },
-          { label: 'Base', value: data.base },
           ...data.extra.map((item) => ({
             label: item.label ?? '',
             value: item.value,
@@ -124,7 +121,7 @@ const workRows: Row[] = works.map((work, index) => ({
     workRows.length > 0 && (
       <section class="content-block artist-works">
         <h3 class="section-label">Project</h3>
-        <RecordTable columns={workColumns} rows={workRows} wrap />
+        <DataTable columns={workColumns} rows={workRows} wrap />
       </section>
     )
   }

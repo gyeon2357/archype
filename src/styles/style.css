@@ -186,16 +186,16 @@ img {
 }
 
 /* -----------------------------------------------------------
-   Record table
+   Data table
    ----------------------------------------------------------- */
 
-.record-table {
+.data-table {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
 }
 
-.record-table th {
+.data-table th {
   width: var(--col-width);
   font-size: var(--label-size);
   font-weight: 400;
@@ -207,7 +207,7 @@ img {
   white-space: nowrap;
 }
 
-.record-table td {
+.data-table td {
   padding: var(--table-row-pad) 1.2em var(--table-row-pad) 0;
   border-bottom: 1px solid var(--rule);
   vertical-align: baseline;
@@ -218,7 +218,7 @@ img {
   cursor: default;
 }
 
-.record-table--wrap td {
+.data-table--wrap td {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
@@ -227,14 +227,14 @@ img {
   cursor: auto;
 }
 
-.record-table td.is-expanded {
+.data-table td.is-expanded {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
 }
 
-.record-table th:last-child,
-.record-table td:last-child {
+.data-table th:last-child,
+.data-table td:last-child {
   padding-right: 0;
 }
 
@@ -242,28 +242,28 @@ img {
    Expanding rows
    ----------------------------------------------------------- */
 
-.record-table tr.is-openable {
+.data-table tr.is-openable {
   cursor: pointer;
   opacity: 0.6;
   transition: opacity 0.15s ease;
 }
 
-.record-table tr.is-openable td {
+.data-table tr.is-openable td {
   cursor: pointer;
 }
 
-.record-table tr.is-openable:hover,
-.record-table tr.is-openable:focus-visible,
-.record-table tr.is-openable.is-open {
+.data-table tr.is-openable:hover,
+.data-table tr.is-openable:focus-visible,
+.data-table tr.is-openable.is-open {
   opacity: 1;
 }
 
-.record-table tr.is-openable:focus-visible {
+.data-table tr.is-openable:focus-visible {
   outline: 1px solid var(--ink);
   outline-offset: -1px;
 }
 
-.record-detail > td {
+.detail-row > td {
   padding: var(--gutter) 1.2em var(--gutter) 0;
   border-bottom: 1px solid var(--rule);
 
@@ -273,29 +273,29 @@ img {
   cursor: auto;
 }
 
-.record-detail-inner {
+.detail-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--gutter);
   align-items: start;
 }
 
-.record-detail-inner:has(> .record-detail-image:only-child) {
+.detail-inner:has(> .detail-image:only-child) {
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
 }
 
-.record-detail-main {
+.detail-main {
   display: grid;
   gap: var(--gutter-sm);
   align-content: start;
 }
 
-.record-detail-year {
+.detail-year {
   margin: 0;
 }
 
-.record-detail-image {
+.detail-image {
   width: 150px;
 }
 
@@ -598,25 +598,25 @@ figcaption {
     --gutter: 14px;
   }
 
-  .record-table th,
-  .record-table td {
+  .data-table th,
+  .data-table td {
     padding-right: 0.8em;
   }
 
-  .record-table th:last-child,
-  .record-table td:last-child {
+  .data-table th:last-child,
+  .data-table td:last-child {
     padding-right: 0;
   }
 
-  .record-table th {
+  .data-table th {
     width: var(--col-width-mobile, var(--col-width));
   }
 
-  .record-detail-inner {
+  .detail-inner {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .record-detail-image {
+  .detail-image {
     width: 130px;
   }
 
