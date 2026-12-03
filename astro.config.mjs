@@ -17,9 +17,21 @@ export default defineConfig({
   vite: {
     define: {
       // Public by design: it ends up in the admin bundle either way.
-      // Kept here so the deploy needs no build variable.
       'import.meta.env.PUBLIC_KEYSTATIC_GITHUB_APP_SLUG':
         JSON.stringify('archype-keystatic'),
+
+      // Build variables, not Worker secrets: a deploy rewrites the Worker's
+      // own variables from the wrangler file, so anything set in the
+      // dashboard is gone by the time a request arrives. These names are
+      // referenced only by the Keystatic API route, so they land in the
+      // server bundle alone, which is never served as a static asset.
+      __KEYSTATIC_CLIENT_ID__: JSON.stringify(
+        process.env.KEYSTATIC_GITHUB_CLIENT_ID ?? ''
+      ),
+      __KEYSTATIC_CLIENT_SECRET__: JSON.stringify(
+        process.env.KEYSTATIC_GITHUB_CLIENT_SECRET ?? ''
+      ),
+      __KEYSTATIC_SECRET__: JSON.stringify(process.env.KEYSTATIC_SECRET ?? ''),
     },
   },
 });

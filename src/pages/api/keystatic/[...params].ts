@@ -4,44 +4,44 @@ import keystaticConfig from '../../../../keystatic.config';
 
 export const prerender = false;
 
+// Filled in at build time from Cloudflare build variables.
+declare const __KEYSTATIC_CLIENT_ID__: string;
+declare const __KEYSTATIC_CLIENT_SECRET__: string;
+declare const __KEYSTATIC_SECRET__: string;
+
 /**
- * Replaces the route the Keystatic integration injects.
- * That one reads credentials through astro:env, which stays empty on
- * Cloudflare. Read them straight off the Worker runtime instead, with
- * the other two sources as a fallback.
+ * Replaces the route the Keystatic integration injects, which reads
+ * credentials through astro:env. A deploy rewrites the Worker's variables
+ * from the wrangler file, so nothing set in the dashboard survives.
+ * Fall back to the Worker runtime in case they are set there after all.
  */
-function readEnv(locals: App.Locals, key: string): string | undefined {
-  const runtime = (locals as Record<string, any>)?.runtime?.env;
-  const fromRuntime = runtime?.[key];
-  if (typeof fromRuntime === 'string' && fromRuntime) return fromRuntime;
-
-  const fromProcess =
-    typeof process !== 'undefined' ? process.env?.[key] : undefined;
-  if (typeof fromProcess === 'string' && fromProcess) return fromProcess;
-
-  return undefined;
+function pick(locals: App.Locals, baked: string, key: string) {
+  if (baked) return baked;
+  const runtime = (locals as Record<string, any>)?.runtime?.env?.[key];
+  return typeof runtime === 'string' && runtime ? runtime : undefined;
 }
 
 export const ALL: APIRoute = async (context) => {
-  const clientId = readEnv(context.locals, 'KEYSTATIC_GITHUB_CLIENT_ID');
-  const clientSecret = readEnv(context.locals, 'KEYSTATIC_GITHUB_CLIENT_SECRET');
-  const secret = readEnv(context.locals, 'KEYSTATIC_SECRET');
+  const clientId = pick(
+    context.locals,
+    __KEYSTATIC_CLIENT_ID__,
+    'KEYSTATIC_GITHUB_CLIENT_ID'
+  );
+  const clientSecret = pick(
+    context.locals,
+    __KEYSTATIC_CLIENT_SECRET__,
+    'KEYSTATIC_GITHUB_CLIENT_SECRET'
+  );
+  const secret = pick(context.locals, __KEYSTATIC_SECRET__, 'KEYSTATIC_SECRET');
 
-  // Nothing to authenticate with: answer with the key names each source
-  // carries, so the gap is readable in the browser. Names only, no values.
   if (!clientId || !clientSecret || !secret) {
-    const runtime = (context.locals as Record<string, any>)?.runtime?.env;
     const report = {
       missing: [
         !clientId && 'KEYSTATIC_GITHUB_CLIENT_ID',
         !clientSecret && 'KEYSTATIC_GITHUB_CLIENT_SECRET',
         !secret && 'KEYSTATIC_SECRET',
       ].filter(Boolean),
-      runtimeKeys: runtime ? Object.keys(runtime).sort() : null,
-      processKeys:
-        typeof process !== 'undefined' && process.env
-          ? Object.keys(process.env).sort()
-          : null,
+      hint: 'Set these as build variables in Cloudflare, then redeploy.',
     };
     return new Response(JSON.stringify(report, null, 2), {
       status: 500,
@@ -50,12 +50,7 @@ export const ALL: APIRoute = async (context) => {
   }
 
   const handler = makeGenericAPIRouteHandler(
-    {
-      config: keystaticConfig,
-      clientId,
-      clientSecret,
-      secret,
-    },
+    { config: keystaticConfig, clientId, clientSecret, secret },
     { slugEnvName: 'PUBLIC_KEYSTATIC_GITHUB_APP_SLUG' }
   );
 
