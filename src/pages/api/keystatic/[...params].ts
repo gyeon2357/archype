@@ -27,18 +27,26 @@ export const ALL: APIRoute = async (context) => {
   const clientSecret = readEnv(context.locals, 'KEYSTATIC_GITHUB_CLIENT_SECRET');
   const secret = readEnv(context.locals, 'KEYSTATIC_SECRET');
 
-  // Name the sources that carried anything, so a miss is diagnosable
-  // from the logs without printing a single value.
+  // Nothing to authenticate with: answer with the key names each source
+  // carries, so the gap is readable in the browser. Names only, no values.
   if (!clientId || !clientSecret || !secret) {
     const runtime = (context.locals as Record<string, any>)?.runtime?.env;
-    const seen = {
-      runtime: runtime ? Object.keys(runtime) : null,
-      process:
+    const report = {
+      missing: [
+        !clientId && 'KEYSTATIC_GITHUB_CLIENT_ID',
+        !clientSecret && 'KEYSTATIC_GITHUB_CLIENT_SECRET',
+        !secret && 'KEYSTATIC_SECRET',
+      ].filter(Boolean),
+      runtimeKeys: runtime ? Object.keys(runtime).sort() : null,
+      processKeys:
         typeof process !== 'undefined' && process.env
-          ? Object.keys(process.env)
+          ? Object.keys(process.env).sort()
           : null,
     };
-    console.error('[keystatic] credentials missing. visible keys:', seen);
+    return new Response(JSON.stringify(report, null, 2), {
+      status: 500,
+      headers: { 'content-type': 'application/json; charset=utf-8' },
+    });
   }
 
   const handler = makeGenericAPIRouteHandler(
