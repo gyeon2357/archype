@@ -14,4 +14,12 @@ export default defineConfig({
   output: 'static',
   adapter: cloudflare({ imageService: 'passthrough' }),
   integrations: [react(), keystatic()],
+  vite: {
+    define: {
+      // Public by design: it ends up in the admin bundle either way.
+      // Kept here so the deploy needs no build variable.
+      'import.meta.env.PUBLIC_KEYSTATIC_GITHUB_APP_SLUG':
+        JSON.stringify('archype-keystatic'),
+    },
+  },
 });
