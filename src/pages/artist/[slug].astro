@@ -115,7 +115,7 @@ const workRows: Row[] = works.map((work, index) => ({
     )
   }
 
-  <Gallery items={data.gallery} />
+  <Gallery images={data.gallery} label={data.name} />
 
   {
     workRows.length > 0 && (

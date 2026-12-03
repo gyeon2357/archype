@@ -1,31 +1,28 @@
 ---
 import { imageBox } from '../lib/imageSize';
 
-export interface GalleryItem {
-  image?: string;
-  caption?: string;
-}
-
 interface Props {
-  items: GalleryItem[];
+  images: string[];
+  /** Alt text, since the images carry no caption of their own */
+  label?: string;
 }
 
-const shots = Astro.props.items.filter((item) => item.image);
+const { images, label = '' } = Astro.props;
+const shots = images.filter(Boolean);
 ---
 {
   shots.length > 0 && (
     <section class="content-block gallery">
       <div class="gallery-track" data-gallery>
-        {shots.map((shot, index) => (
+        {shots.map((src, index) => (
           <figure class="gallery-item">
             <img
-              src={shot.image}
-              alt={shot.caption ?? ''}
-              width={imageBox(shot.image)?.width}
-              height={imageBox(shot.image)?.height}
+              src={src}
+              alt={label}
+              width={imageBox(src)?.width}
+              height={imageBox(src)?.height}
               loading={index === 0 ? 'eager' : 'lazy'}
             />
-            {shot.caption && <figcaption>{shot.caption}</figcaption>}
           </figure>
         ))}
       </div>

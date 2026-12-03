@@ -19,8 +19,8 @@ for (const slug of await reader.collections.artist.list()) {
   if (!a.name) problems.push(`${w}: 이름 없음`);
   imageOk(a.profileImage, `${w} 프로필`);
   (a.gallery ?? []).forEach((g, i) => {
-    if (!g.image) problems.push(`${w} 갤러리 ${i + 1}: 이미지 비어 있음`);
-    else imageOk(g.image, `${w} 갤러리 ${i + 1}`);
+    if (!g) problems.push(`${w} 갤러리 ${i + 1}: 이미지 비어 있음`);
+    else imageOk(g, `${w} 갤러리 ${i + 1}`);
   });
   (a.links ?? []).forEach((l, i) => {
     if (!l.url) problems.push(`${w} 링크 ${i + 1}: 주소 비어 있음`);

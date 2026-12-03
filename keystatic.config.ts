@@ -69,21 +69,11 @@ export default config({
         ),
         profileImage: image('프로필 이미지'),
         profileCaption: fields.text({ label: '프로필 캡션' }),
-        gallery: fields.array(
-          fields.object({
-            image: image('이미지'),
-            caption: fields.text({ label: '캡션' }),
-          }),
-          {
-            label: '이미지',
-            description:
-              '소개 글과 프로젝트 표 사이에 놓입니다. 모바일에서는 한 칸 안에서 자동으로 넘어갑니다.',
-            itemLabel: (item) =>
-              item.fields.caption.value ||
-              item.fields.image.value?.toString().split('/').pop() ||
-              '(이미지를 고르세요)',
-          }
-        ),
+        gallery: fields.array(image('이미지'), {
+          label: '이미지',
+          description:
+            '소개 글과 프로젝트 표 사이에 놓입니다. 모바일에서는 한 칸 안에서 자동으로 넘어갑니다.',
+        }),
         content: body('소개'),
       },
     }),
