@@ -4,6 +4,9 @@
   "main": "dist/_worker.js/index.js",
   "compatibility_date": "2026-12-03",
   "compatibility_flags": ["nodejs_compat"],
+  // Every push redeploys. Without this, plain-text variables added in the
+  // dashboard are wiped on each deploy; secrets survive either way.
+  "keep_vars": true,
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
