@@ -3,7 +3,6 @@ name: Dowoo
 order: 3
 genres: []
 links: []
-profileImage: ''
 profileCaption: ''
 ---
 

@@ -3,7 +3,6 @@ name: wnsday
 order: 4
 genres: []
 links: []
-profileImage: ''
 profileCaption: ''
 ---
 

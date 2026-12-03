@@ -3,7 +3,6 @@ name: RAYSON
 order: 6
 genres: []
 links: []
-profileImage: ''
 profileCaption: ''
 ---
 

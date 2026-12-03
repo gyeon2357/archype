@@ -3,7 +3,6 @@ name: SOON
 order: 8
 genres: []
 links: []
-profileImage: ''
 profileCaption: ''
 ---
 

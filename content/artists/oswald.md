@@ -3,7 +3,6 @@ name: OSWALD
 order: 5
 genres: []
 links: []
-profileImage: ''
 profileCaption: ''
 ---
 

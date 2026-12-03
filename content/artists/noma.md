@@ -3,7 +3,6 @@ name: Noma
 order: 7
 genres: []
 links: []
-profileImage: ''
 profileCaption: ''
 ---
 
