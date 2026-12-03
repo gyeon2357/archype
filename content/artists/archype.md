@@ -7,6 +7,9 @@ genres:
   - Example
 since: 2024-
 base: Seoul
+extra:
+  - label: add info title
+    value: add info body
 links:
   - label: Instagram
     url: 'https://www.instagram.com/arc.hype/'
@@ -14,6 +17,7 @@ profileImage: /uploads/15132_tmp_df73b8a7a54fe3d7aed096d4c5afa43e7628view.png
 profileCaption: raysontape
 gallery:
   - image: /uploads/images.png
+  - image: /uploads/BN17664269.default.1.jpg
   - image: /uploads/images.png
 ---
 
