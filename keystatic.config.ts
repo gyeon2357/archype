@@ -26,7 +26,7 @@ export default config({
 
   collections: {
     artist: collection({
-      label: '아티스트',
+      label: 'Artist',
       path: 'content/artists/*',
       slugField: 'name',
       format: { contentField: 'content' },
@@ -78,7 +78,10 @@ export default config({
             label: '이미지',
             description:
               '소개 글과 프로젝트 표 사이에 놓입니다. 모바일에서는 한 칸 안에서 자동으로 넘어갑니다.',
-            itemLabel: (item) => item.fields.caption.value || '이미지',
+            itemLabel: (item) =>
+              item.fields.caption.value ||
+              item.fields.image.value?.toString().split('/').pop() ||
+              '(이미지를 고르세요)',
           }
         ),
         content: body('소개'),
@@ -86,7 +89,7 @@ export default config({
     }),
 
     work: collection({
-      label: '프로젝트',
+      label: 'Project',
       path: 'content/works/*',
       slugField: 'title',
       format: { contentField: 'content' },
@@ -116,7 +119,7 @@ export default config({
 
   singletons: {
     home: singleton({
-      label: 'Home 페이지',
+      label: 'Home',
       path: 'content/home/index',
       format: { contentField: 'content' },
       schema: {
@@ -127,7 +130,7 @@ export default config({
     }),
 
     contact: singleton({
-      label: 'Contact 페이지',
+      label: 'Contact',
       path: 'content/contact/index',
       format: { contentField: 'content' },
       schema: {
@@ -136,7 +139,7 @@ export default config({
     }),
 
     settings: singleton({
-      label: '사이트 전체',
+      label: 'Setting',
       path: 'content/settings/index',
       format: { data: 'json' },
       schema: {
