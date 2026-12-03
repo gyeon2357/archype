@@ -8,7 +8,13 @@ const image = (label: string) =>
   });
 
 const body = (label: string) =>
-  fields.markdoc({ label, extension: 'md' });
+  fields.markdoc({
+    label,
+    extension: 'md',
+    options: {
+      image: { directory: 'public/uploads', publicPath: '/uploads/' },
+    },
+  });
 
 export default config({
   storage: import.meta.env?.DEV
