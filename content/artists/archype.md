@@ -7,6 +7,9 @@ genres:
   - Example
 since: 2024-
 base: Seoul
+extra:
+  - label: add info title
+    value: add info body
 links:
   - label: Instagram
     url: 'https://www.instagram.com/arc.hype/'
