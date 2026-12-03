@@ -7,6 +7,9 @@
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
+    // Keystatic's admin and API have no static file, so they must reach
+    // the Worker before the assets handler answers with the 404 page.
+    "run_worker_first": ["/keystatic", "/keystatic/*", "/api/*"],
     "not_found_handling": "404-page"
   },
   "observability": {
