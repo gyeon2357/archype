@@ -11,7 +11,7 @@ const body = (label: string) =>
   fields.markdoc({ label, extension: 'md' });
 
 export default config({
-  storage: import.meta.env.DEV
+  storage: import.meta.env?.DEV
     ? { kind: 'local' }
     : { kind: 'github', repo: 'gyeon2357/archype', branchPrefix: 'main' },
 
@@ -19,7 +19,8 @@ export default config({
     brand: { name: 'ARCHYPE' },
     navigation: {
       콘텐츠: ['artist', 'work'],
-      페이지: ['home', 'contact', 'settings'],
+      페이지: ['home', 'contact'],
+      '사이트 설정': ['settings'],
     },
   },
 
@@ -115,8 +116,8 @@ export default config({
 
   singletons: {
     home: singleton({
-      label: 'Home',
-      path: 'content/home',
+      label: 'Home 페이지',
+      path: 'content/home/index',
       format: { contentField: 'content' },
       schema: {
         image: image('이미지'),
@@ -126,8 +127,8 @@ export default config({
     }),
 
     contact: singleton({
-      label: 'Contact',
-      path: 'content/contact',
+      label: 'Contact 페이지',
+      path: 'content/contact/index',
       format: { contentField: 'content' },
       schema: {
         content: body('본문'),
@@ -135,8 +136,8 @@ export default config({
     }),
 
     settings: singleton({
-      label: 'Settings',
-      path: 'content/settings',
+      label: '사이트 전체',
+      path: 'content/settings/index',
       format: { data: 'json' },
       schema: {
         description: fields.text({ label: '사이트 설명' }),
@@ -157,7 +158,6 @@ export default config({
           label: 'Shop 링크',
           description: '외부 주소는 새 창으로 열립니다. 비우면 홈으로 갑니다.',
         }),
-        contactEmail: fields.text({ label: '대표 이메일' }),
         copyright: fields.text({
           label: '저작권 문구',
           description: '비우면 © 연도 ARCHYPE 로 자동으로 채웁니다.',
