@@ -1,14 +1,17 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
+import cloudflare from '@astrojs/cloudflare';
+import keystatic from '@keystatic/astro';
 
 export default defineConfig({
-  site: 'https://archype.noeyg.workers.dev', // 도메인 연결 후 교체
+  site: 'https://archype.noeyg.workers.dev',
   trailingSlash: 'ignore',
   build: {
     format: 'directory',
   },
-  vite: {
-    // Tina 어드민(public/admin)은 빌드 산출물이므로 그대로 복사만 한다
-    build: { assetsInlineLimit: 0 },
-  },
+  // Pages stay static; only Keystatic's admin and API routes run on demand.
+  output: 'static',
+  adapter: cloudflare({ imageService: 'passthrough' }),
+  integrations: [react(), keystatic()],
 });

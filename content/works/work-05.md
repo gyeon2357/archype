@@ -1,7 +1,7 @@
 ---
 title: '(작업 05)'
 artists:
-  - artist: content/artists/noma.md
+  - noma
 type: Exhibition
 year: '2024'
 ---

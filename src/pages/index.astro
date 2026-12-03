@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import RecordTable from '../components/RecordTable.astro';
 import type { Column, Row } from '../components/RecordTable.astro';
-import { refToSlug, pad } from '../lib/artists';
+import { pad } from '../lib/artists';
 import { imageBox } from '../lib/imageSize';
 
 const home = await getEntry('home', 'index');
@@ -13,7 +13,7 @@ const { Content } = home ? await render(home) : { Content: null };
 const hasBody = Boolean(home?.body?.trim());
 
 const artists = (await getCollection('artists')).sort(
-  (a, b) => a.data.no - b.data.no
+  (a, b) => a.data.order - b.data.order
 );
 const works = await getCollection('works');
 
@@ -43,13 +43,10 @@ const activityRows: Row[] = sortedWorks.map((work, index) => ({
   detail: workDetails[index],
   cells: {
     title: work.data.title,
-    artist: work.data.artists
-      .map((entry) => entry.artist)
-      .filter((reference): reference is string => Boolean(reference))
-      .map((reference) => {
-        const slug = refToSlug(reference);
-        return { text: nameBySlug.get(slug) ?? slug, href: `/artist/${slug}` };
-      }),
+    artist: work.data.artists.map((slug) => ({
+      text: nameBySlug.get(slug) ?? slug,
+      href: `/artist/${slug}`,
+    })),
     type: work.data.type ?? '',
   },
 }));
@@ -69,7 +66,7 @@ const artistColumns: Column[] = [
 const artistRows: Row[] = artists.map((artist) => ({
   href: `/artist/${artist.id}`,
   cells: {
-    no: pad(artist.data.no),
+    no: pad(artist.data.order),
     name: artist.data.name,
     roles: artist.data.roles.join(', '),
   },

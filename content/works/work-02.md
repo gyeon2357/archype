@@ -1,8 +1,8 @@
 ---
 title: (협업 작업 02)
 artists:
-  - artist: content/artists/benni-gate.md
-  - artist: content/artists/dowoo.md
+  - benni-gate
+  - dowoo
 type: Collaboration
 year: '2026'
 ---

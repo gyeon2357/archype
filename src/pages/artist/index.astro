@@ -6,7 +6,7 @@ import RecordTable from '../../components/RecordTable.astro';
 import type { Column, Row } from '../../components/RecordTable.astro';
 
 const artists = (await getCollection('artists')).sort(
-  (a, b) => a.data.no - b.data.no
+  (a, b) => a.data.order - b.data.order
 );
 
 const columns: Column[] = [
@@ -21,7 +21,7 @@ const columns: Column[] = [
 const rows: Row[] = artists.map((artist) => ({
   href: `/artist/${artist.id}`,
   cells: {
-    no: String(artist.data.no).padStart(2, '0'),
+    no: String(artist.data.order).padStart(2, '0'),
     name: artist.data.name,
     roles: artist.data.roles.join(', '),
     genres: artist.data.genres.join(', '),

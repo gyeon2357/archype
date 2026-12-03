@@ -1,7 +1,7 @@
 ---
 title: (작업 03)
 artists:
-  - artist: content/artists/wnsday.md
+  - wnsday
 type: EP
 year: '2025'
 ---

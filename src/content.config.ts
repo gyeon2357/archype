@@ -10,7 +10,7 @@ const artists = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './content/artists' }),
   schema: z.object({
     name: z.string(),
-    no: z.number(),
+    order: z.number(),
     roles: z.array(z.string()).default([]),
     genres: z.array(z.string()).default([]),
     since: z.string().optional(),
@@ -36,9 +36,7 @@ const works = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './content/works' }),
   schema: z.object({
     title: z.string(),
-    artists: z
-      .array(z.object({ artist: z.string().optional() }))
-      .default([]),
+    artists: z.array(z.string()).default([]),
     type: z.string().optional(),
     year: z.string().optional(),
     image: z.string().optional(),

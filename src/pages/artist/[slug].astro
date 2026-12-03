@@ -7,7 +7,6 @@ import PageHead from '../../components/PageHead.astro';
 import Gallery from '../../components/Gallery.astro';
 import RecordTable from '../../components/RecordTable.astro';
 import type { Column, Row } from '../../components/RecordTable.astro';
-import { refToSlug } from '../../lib/artists';
 
 export async function getStaticPaths() {
   const artists = await getCollection('artists');
@@ -27,7 +26,7 @@ const nameBySlug = new Map(allArtists.map((entry) => [entry.id, entry.data.name]
 
 const works = (await getCollection('works'))
   .filter((work) =>
-    work.data.artists.some((entry) => entry.artist && refToSlug(entry.artist) === artist.id)
+    work.data.artists.includes(artist.id)
   )
   .sort((a, b) => (b.data.year ?? '').localeCompare(a.data.year ?? ''));
 
@@ -58,8 +57,7 @@ const workRows: Row[] = works.map((work, index) => ({
   cells: {
     title: work.data.title,
     with: work.data.artists
-      .map((entry) => (entry.artist ? refToSlug(entry.artist) : ''))
-      .filter((slug) => slug && slug !== artist.id)
+      .filter((slug) => slug !== artist.id)
       .map((slug) => ({ text: nameBySlug.get(slug) ?? slug, href: `/artist/${slug}` })),
     type: work.data.type,
   },

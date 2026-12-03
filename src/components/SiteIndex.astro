@@ -1,9 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
-import settings from '../../content/settings/settings.json';
+import settings from '../../content/settings/index.json';
 
 const artists = (await getCollection('artists')).sort(
-  (a, b) => a.data.no - b.data.no
+  (a, b) => a.data.order - b.data.order
 );
 
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';

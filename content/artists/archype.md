@@ -1,6 +1,6 @@
 ---
 name: ARCHYPE
-'no': 1
+order: 1
 roles:
   - Example
 genres:
