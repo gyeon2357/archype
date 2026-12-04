@@ -1,4 +1,6 @@
 import { config, collection, singleton, fields } from '@keystatic/core';
+import { block } from '@keystatic/core/content-components';
+import { imageListInput } from './src/keystatic/imageListInput.js';
 
 const image = (label: string) =>
   fields.image({
@@ -7,14 +9,36 @@ const image = (label: string) =>
     publicPath: '/uploads/',
   });
 
-const body = (label: string) =>
+const video = block({
+  label: '영상',
+  description: '유튜브나 비메오 주소를 붙여 넣으면 본문에 재생창이 놓입니다.',
+  schema: {
+    url: fields.url({ label: '영상 주소', validation: { isRequired: true } }),
+  },
+});
+
+const music = block({
+  label: '음악',
+  description: '스포티파이나 애플뮤직 주소를 붙여 넣으면 본문에 재생창이 놓입니다.',
+  schema: {
+    url: fields.url({ label: '음악 주소', validation: { isRequired: true } }),
+  },
+});
+
+const body = (label: string, components = {}) =>
   fields.markdoc({
     label,
     extension: 'md',
     options: {
       image: { directory: 'public/uploads', publicPath: '/uploads/' },
     },
+    components,
   });
+
+const imageList = (label: string, description?: string) => ({
+  ...fields.array(image('이미지'), { label, description }),
+  Input: imageListInput,
+});
 
 export default config({
   storage: import.meta.env?.DEV
@@ -75,12 +99,11 @@ export default config({
         ),
         profileImage: image('프로필 이미지'),
         profileCaption: fields.text({ label: '프로필 캡션' }),
-        gallery: fields.array(image('이미지'), {
-          label: '이미지',
-          description:
-            '소개 글과 프로젝트 표 사이에 놓입니다. 모바일에서는 한 칸 안에서 자동으로 넘어갑니다.',
-        }),
-        content: body('소개'),
+        gallery: imageList(
+          '이미지',
+          '소개 글과 프로젝트 표 사이에 놓입니다. 모바일에서는 한 칸 안에서 자동으로 넘어갑니다.'
+        ),
+        content: body('소개', { video }),
       },
     }),
 
@@ -108,7 +131,7 @@ export default config({
         year: fields.text({ label: '연도' }),
         image: image('이미지'),
         imageCaption: fields.text({ label: '이미지 캡션' }),
-        content: body('내용'),
+        content: body('내용', { video, music }),
       },
     }),
   },
@@ -130,6 +153,17 @@ export default config({
       path: 'content/contact/index',
       format: { contentField: 'content' },
       schema: {
+        links: fields.array(
+          fields.object({
+            label: fields.text({ label: '이름' }),
+            url: fields.text({ label: '주소', description: '메일은 mailto:주소 로 적습니다.' }),
+          }),
+          {
+            label: '링크',
+            description: '본문 위에 적은 순서대로 놓입니다.',
+            itemLabel: (item) => item.fields.label.value || '링크',
+          }
+        ),
         content: body('본문'),
       },
     }),

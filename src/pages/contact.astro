@@ -1,14 +1,26 @@
 ---
 import { getEntry, render } from 'astro:content';
+import InfoList from '../components/InfoList.astro';
 import PageHead from '../components/PageHead.astro';
 import Base from '../layouts/Base.astro';
 
 const contact = await getEntry('contact', 'index');
 const { Content } = contact ? await render(contact) : { Content: null };
 const hasBody = Boolean(contact?.body?.trim());
+const links = contact?.data.links ?? [];
 ---
 <Base title="Contact">
   <PageHead>Contact</PageHead>
+
+  <div class="contact-links">
+    <InfoList
+      items={links.map((entry) => ({
+        label: entry.label,
+        value: entry.url.replace(/^(https?:\/\/|mailto:)/, ''),
+        url: entry.url,
+      }))}
+    />
+  </div>
 
   {
     hasBody && Content && (

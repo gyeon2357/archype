@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import cloudflare from '@astrojs/cloudflare';
 import keystatic from '@keystatic/astro';
+import { remarkEmbed } from './src/lib/remarkEmbed.mjs';
 
 export default defineConfig({
   site: 'https://archype.noeyg.workers.dev',
@@ -14,6 +15,9 @@ export default defineConfig({
   output: 'static',
   adapter: cloudflare({ imageService: 'passthrough' }),
   integrations: [react(), keystatic()],
+  markdown: {
+    remarkPlugins: [remarkEmbed],
+  },
   vite: {
     define: {
       // Public by design: it ends up in the admin bundle either way.

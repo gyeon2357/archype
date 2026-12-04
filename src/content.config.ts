@@ -47,6 +47,7 @@ const contact = defineCollection({
   loader: glob({ pattern: 'index.md', base: './content/contact' }),
   schema: z.object({
     title: z.string().optional(),
+    links: z.array(link).default([]),
   }),
 });
 
