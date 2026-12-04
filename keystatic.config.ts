@@ -13,15 +13,23 @@ const video = block({
   label: '영상',
   description: '유튜브나 비메오 주소를 붙여 넣으면 본문에 재생창이 놓입니다.',
   schema: {
-    url: fields.url({ label: '영상 주소', validation: { isRequired: true } }),
+    url: fields.text({
+      label: '영상 주소',
+      description: '공유 주소나 퍼가기 코드 둘 다 됩니다.',
+      validation: { isRequired: true },
+    }),
   },
 });
 
 const music = block({
   label: '음악',
-  description: '스포티파이나 애플뮤직 주소를 붙여 넣으면 본문에 재생창이 놓입니다.',
+  description: '스포티파이, 애플뮤직, 사운드클라우드 주소를 붙여 넣으면 본문에 재생창이 놓입니다.',
   schema: {
-    url: fields.url({ label: '음악 주소', validation: { isRequired: true } }),
+    url: fields.text({
+      label: '음악 주소',
+      description: '공유 주소나 퍼가기 코드 둘 다 됩니다.',
+      validation: { isRequired: true },
+    }),
   },
 });
 
