@@ -17,7 +17,7 @@ gallery:
   - /uploads/archype/gallery/2.jpg
 ---
 {% video
-   url="https://www.youtube.com/watch?v=vFPfo08C0cM&list=OLAK5uy_mDwucAk0yhcKYbOKTcW_6VKl82FrWeLn0" /%}
+   url="<iframe width=\"1548\" height=\"1204\" src=\"https://www.youtube.com/embed/vFPfo08C0cM?list=OLAK5uy_mDwucAk0yhcKYbOKTcW_6VKl82FrWeLn0\" title=\"YOKO\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>" /%}
 
 \
 \
